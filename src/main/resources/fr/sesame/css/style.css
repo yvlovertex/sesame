@@ -1,0 +1,31 @@
+/*
+ * Feuille de style unique de Sésame (appliquée par-dessus le thème Modena).
+ * Palette des maquettes : gris neutres, boutons principaux noirs,
+ * couleur réservée aux alertes (rouge = expiré, orange = bientôt).
+ */
+
+.root {
+    -couleur-texte: #18181b;
+    -couleur-texte-secondaire: #6b6b73;
+    -couleur-fond: #ffffff;
+    -couleur-fond-doux: #f7f7f8;
+    -couleur-bordure: #dedee2;
+    -couleur-principale: #18181b;
+    -couleur-danger: #c0261c;
+    -couleur-attention: #c2410c;
+
+    -fx-font-family: "Inter", "Segoe UI", sans-serif;
+    -fx-font-size: 14px;
+    -fx-background-color: -couleur-fond;
+    -fx-text-fill: -couleur-texte;
+}
+
+.titre {
+    -fx-font-size: 28px;
+    -fx-font-weight: bold;
+    -fx-text-fill: -couleur-texte;
+}
+
+.texte-secondaire {
+    -fx-text-fill: -couleur-texte-secondaire;
+}

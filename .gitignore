@@ -1,0 +1,23 @@
+# Maven
+target/
+dependency-reduced-pom.xml
+
+# VS Code et extension Java (fichiers generes, propres a chaque machine)
+.vscode/*
+!.vscode/extensions.json
+.classpath
+.project
+.settings/
+.factorypath
+bin/
+
+# Maquettes (gardees en local uniquement)
+maquettes/
+
+# Windows
+Thumbs.db
+desktop.ini
+
+# Coffres de test : ne jamais commiter un fichier chiffre
+*.vault
+*.sesame
