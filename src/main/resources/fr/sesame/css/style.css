@@ -1,31 +1,142 @@
 /*
  * Feuille de style unique de Sésame (appliquée par-dessus le thème Modena).
  * Palette des maquettes : gris neutres, boutons principaux noirs,
- * couleur réservée aux alertes (rouge = expiré, orange = bientôt).
+ * couleur réservée aux alertes (rouge = expiré / erreur, orange = bientôt).
+ *
+ * Les noms de classes décrivent le RÔLE de l'élément (bouton-principal, lien...)
+ * et non son apparence (noir, gris...) : si on change une couleur, le nom reste juste.
  */
+
+/* ===================== Variables et réglages généraux ===================== */
 
 .root {
     -couleur-texte: #18181b;
     -couleur-texte-secondaire: #6b6b73;
+    -couleur-lien: #52525b;
     -couleur-fond: #ffffff;
     -couleur-fond-doux: #f7f7f8;
     -couleur-bordure: #dedee2;
     -couleur-principale: #18181b;
+    -couleur-principale-survol: #3f3f46;
     -couleur-danger: #c0261c;
     -couleur-attention: #c2410c;
 
-    -fx-font-family: "Inter", "Segoe UI", sans-serif;
+    -fx-font-family: "Segoe UI", sans-serif;
     -fx-font-size: 14px;
     -fx-background-color: -couleur-fond;
     -fx-text-fill: -couleur-texte;
 }
 
+/* ===================== Textes ===================== */
+
+/* Grand titre d'un écran ("Déverrouiller le coffre") */
 .titre {
-    -fx-font-size: 28px;
+    -fx-font-size: 26px;
     -fx-font-weight: bold;
     -fx-text-fill: -couleur-texte;
 }
 
+/* Texte discret ("coffre.vault") */
 .texte-secondaire {
+    -fx-font-size: 15px;
     -fx-text-fill: -couleur-texte-secondaire;
+}
+
+/* Libellé au-dessus d'un champ ("Mot de passe maître") */
+.libelle {
+    -fx-font-size: 14px;
+    -fx-font-weight: 600;
+    -fx-text-fill: -couleur-texte;
+}
+
+/* Mention en pied de page ("Chiffrement AES-256-GCM...") */
+.mention {
+    -fx-font-size: 13px;
+    -fx-text-fill: -couleur-texte-secondaire;
+}
+
+/* Message d'erreur sous un champ */
+.message-erreur {
+    -fx-font-size: 14px;
+    -fx-text-fill: -couleur-danger;
+}
+
+/* ===================== Icône cadenas ===================== */
+
+/* Carré noir arrondi qui entoure le dessin */
+.icone-fond {
+    -fx-background-color: -couleur-principale;
+    -fx-background-radius: 10;
+}
+
+/* Le dessin lui-même (SVGPath) */
+.icone-dessin {
+    -fx-fill: white;
+}
+
+/* ===================== Champs de saisie ===================== */
+
+/* À ajouter sur les TextField / PasswordField */
+.champ {
+    -fx-background-color: white;
+    -fx-background-radius: 8;
+    -fx-background-insets: 0;
+    -fx-border-color: -couleur-bordure;
+    -fx-border-width: 1;
+    -fx-border-radius: 8;
+    -fx-padding: 0 12 0 12;
+    -fx-font-size: 15px;
+    -fx-text-fill: -couleur-texte;
+}
+
+/* Champ actif : bordure noire au lieu du halo bleu de Modena */
+.champ:focused {
+    -fx-background-color: white;
+    -fx-background-insets: 0;
+    -fx-border-color: -couleur-principale;
+}
+
+/* Champ en erreur (classe "erreur" ajoutée en plus de "champ") */
+.champ.erreur,
+.champ.erreur:focused {
+    -fx-border-color: -couleur-danger;
+}
+
+/* ===================== Boutons ===================== */
+
+/* Bouton principal noir ("Déverrouiller", "Enregistrer"...) */
+.bouton-principal,
+.bouton-principal:focused {
+    -fx-background-color: -couleur-principale;
+    -fx-background-radius: 8;
+    -fx-background-insets: 0;
+    -fx-text-fill: white;
+    -fx-font-size: 15px;
+    -fx-cursor: hand;
+}
+
+.bouton-principal:hover {
+    -fx-background-color: -couleur-principale-survol;
+}
+
+.bouton-principal:pressed {
+    -fx-background-color: black;
+}
+
+/* ===================== Liens ===================== */
+
+/* Hyperlink discret : gris, sans soulignement ni cadre de focus */
+.lien,
+.lien:visited,
+.lien:focused {
+    -fx-text-fill: -couleur-lien;
+    -fx-font-size: 14px;
+    -fx-underline: false;
+    -fx-border-color: transparent;
+    -fx-padding: 0;
+}
+
+.lien:hover {
+    -fx-text-fill: -couleur-texte;
+    -fx-underline: true;
 }
