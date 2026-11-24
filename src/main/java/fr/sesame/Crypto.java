@@ -18,6 +18,7 @@ import java.util.Base64;
 public class Crypto {
 
     // --- Chiffrement ---
+    private static final String KEY_ALGORITHM = "AES";
     private static final String ALGORITHM = "AES/GCM/NoPadding";
     private static final int KEY_SIZE = 256;        // bits
     private static final int IV_LENGTH_BYTE = 12;   // 96 bits recommandés pour GCM
@@ -38,8 +39,8 @@ public class Crypto {
 
     public Crypto(char[] mdp, byte[] sel)
             throws NoSuchAlgorithmException, InvalidKeySpecException {
-
-                
+        this.key = derivKey(mdp, sel);
+        this.random = 
     }
 
 
@@ -51,17 +52,22 @@ public class Crypto {
 
     private static SecretKey derivKey(char[] mdp, byte[] sel)
             throws NoSuchAlgorithmException, InvalidKeySpecException {
-        PBEKeySpec spec = new PBEKeySpec(mdp, sel, ITERATIONS, KEY_SIZE);       //
+        PBEKeySpec spec = new PBEKeySpec(mdp, sel, ITERATIONS, KEY_SIZE);    
         SecretKeyFactory factory = SecretKeyFactory.getInstance(KDF_ALGORITHM);
         SecretKey key = factory.generateSecret(spec);       // ca peut etre un peu lent vu qu'il y a 600000 itérations a faire, et c'est elle qui lève l'xeption InvalidKeySpecException
         byte[] key_brute = key.getEncoded();        // pour avoir la convertion en byte 
-        SecretKeySpec k = new SecretKeySpec(key_brute, ALGORITHM);
+        SecretKey k = new SecretKeySpec(key_brute, KEY_ALGORITHM);
         spec.clearPassword(); // écrase le mdp que la spec a recopier en interne
-
+        return k;
     }
 
 
     public String encrypt(String plainText) throws Exception {
+        byte[] iv = new byte[IV_LENGTH_BYTE];
+        iv = SecureRandom(iv);
+        GCMParameterSpec parametre = new GCMParameterSpec(TAG_LENGTH_BIT, iv);
+        SecretKeyFactory factory = SecretKeyFactory.getInstance(KDF_ALGORITHM);
+                                                                                    //continuer ici
 
     }
 
