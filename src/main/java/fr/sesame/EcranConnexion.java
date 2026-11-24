@@ -137,6 +137,8 @@ public class EcranConnexion extends BorderPane {
             alerteInfo.setHeaderText("le texte header");
             alerteInfo.setContentText("texte du content");
             alerteInfo.showAndWait();
+
+            getScene().setRoot(new EcranPrincipal());
             return;
         } else {
             essaisRestants --;
