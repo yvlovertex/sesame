@@ -13,6 +13,9 @@ import javafx.scene.layout.Region;
 import javafx.scene.layout.StackPane;
 import javafx.scene.layout.VBox;
 import javafx.scene.shape.SVGPath;
+import javafx.application.Platform;
+import javafx.scene.control.Alert;
+import javafx.scene.control.Alert.AlertType;
 
 /**
  * Écran de connexion : demande le mot de passe maître pour déverrouiller le coffre.
@@ -32,11 +35,17 @@ public class EcranConnexion extends BorderPane {
     /** Bouton qui lance la vérification du mot de passe. */
     private Button boutonDeverrouiller;
 
+    private static final int ESSAIS_MAX = 3;
+
+    private static final String MDP_TEMP = "test";
+
+    private int essaisRestants;
+
     /**
      * Construit l'écran de connexion et range tous ses composants.
      */
     public EcranConnexion() {
-        // Icône : un cadenas blanc dans un carré noir arrondi
+        // Icône : un cadenas blanc dans un carré noir arrondi //
         SVGPath dessinCadenas = new SVGPath();
         dessinCadenas.setContent("M7 10V7a5 5 0 0 1 10 0v3h1a2 2 0 0 1 2 2v8a2 2 0 0 1-2 2H6a2 2 0 0 1-2-2v-8a2 2 0 0 1 2-2h1zm2 0h6V7a3 3 0 0 0-6 0v3z");
         dessinCadenas.getStyleClass().add("icone-dessin");
@@ -109,7 +118,45 @@ public class EcranConnexion extends BorderPane {
         // L'écran EST un BorderPane : on appelle directement ses méthodes
         setCenter(colonne);
         setBottom(mentionSecurite);
+
+        essaisRestants = ESSAIS_MAX;
+
+        boutonDeverrouiller.setOnAction(e -> verifierMotDePasse());
+
+        champMotDePasse.textProperty().addListener((observable, ancien, nouveau) -> effacerErreur());
     }
+
+    private void verifierMotDePasse() {
+        String champ = changerMotDePasse().getText();
+
+        if (champ.isEmpty()) {
+            return;
+        } if (champ.equals(MDP_TEMP)) {
+            Alert alerteInfo = new Alert(AlertType .INFORMATION);
+            alerteInfo.setTitle("alerte mdp pareil que temp");
+            alerteInfo.setHeaderText("le texte header");
+            alerteInfo.setContentText("texte du content");
+            alerteInfo.showAndWait();
+            return;
+        } else {
+            essaisRestants --;
+            if (essaisRestants == 0) {
+                Alert alertePlusEssais = new Alert(AlertType .ERROR);
+                alertePlusEssais.setTitle("plus d'essais de dispo");
+                alertePlusEssais.setHeaderText("c ciao");
+                alertePlusEssais.setContentText("texte du content");
+                alertePlusEssais.showAndWait();
+
+                Platform.exit();
+                return;
+            }
+            // il reste des essais
+            changerMotDePasse().clear();
+
+            String isPluriel = "nombre d'essai" + (essaisRestants > 1) ? "s" : "";
+        }
+    }
+
 
     /**
      * Place le curseur dans le champ du mot de passe.
