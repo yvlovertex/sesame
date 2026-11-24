@@ -140,3 +140,96 @@
     -fx-text-fill: -couleur-texte;
     -fx-underline: true;
 }
+
+/* ===================== Écran principal ===================== */
+
+/* Texte mis en avant sans être un grand titre ("Coffre") */
+.gras {
+    -fx-font-size: 15px;
+    -fx-font-weight: bold;
+    -fx-text-fill: -couleur-texte;
+}
+
+/* Bandeau du haut : fond blanc, séparé du reste par un filet en bas */
+.en-tete {
+    -fx-background-color: -couleur-fond;
+    -fx-border-color: -couleur-bordure;
+    -fx-border-width: 0 0 1 0;
+}
+
+/* Colonne de gauche (catégories + bouton Verrouiller) */
+.barre-laterale {
+    -fx-background-color: -couleur-fond-doux;
+}
+
+/* Les libellés de la colonne de gauche : cliquables au survol */
+.barre-laterale .label {
+    -fx-font-size: 14px;
+    -fx-text-fill: -couleur-lien;
+    -fx-padding: 6 8 6 8;
+    -fx-background-radius: 6;
+}
+
+/* Catégorie actuellement affichée (classe "actif" ajoutée en plus) */
+.barre-laterale .label.actif {
+    -fx-background-color: -couleur-bordure;
+    -fx-text-fill: -couleur-texte;
+    -fx-font-weight: bold;
+}
+
+/* Panneau de détail d'une entrée */
+.panneau-detail {
+    -fx-background-color: -couleur-fond;
+}
+
+/* Barre d'état du bas : petit texte gris, filet en haut */
+.barre-etat {
+    -fx-background-color: -couleur-fond-doux;
+    -fx-border-color: -couleur-bordure;
+    -fx-border-width: 1 0 0 0;
+}
+
+.barre-etat .label {
+    -fx-font-size: 12px;
+    -fx-text-fill: -couleur-texte-secondaire;
+}
+
+/* ===================== SplitPane ===================== */
+
+/* On enlève le fond et les marges que Modena ajoute par défaut */
+.split-pane {
+    -fx-background-color: transparent;
+    -fx-background-insets: 0;
+    -fx-padding: 0;
+}
+
+/* Barre de séparation : un simple filet d'1 pixel, curseur de redimensionnement */
+.split-pane > .split-pane-divider {
+    -fx-background-color: -couleur-bordure;
+    -fx-padding: 0 0.5 0 0.5;
+}
+
+/* ===================== Bouton secondaire ===================== */
+
+/* Bouton discret bordé ("Verrouiller") : moins fort que .bouton-principal */
+.bouton-secondaire,
+.bouton-secondaire:focused {
+    -fx-background-color: -couleur-fond;
+    -fx-background-radius: 8;
+    -fx-background-insets: 0;
+    -fx-border-color: -couleur-bordure;
+    -fx-border-width: 1;
+    -fx-border-radius: 8;
+    -fx-text-fill: -couleur-texte;
+    -fx-font-size: 14px;
+    -fx-cursor: hand;
+}
+
+.bouton-secondaire:hover {
+    -fx-background-color: -couleur-fond-doux;
+    -fx-border-color: -couleur-texte-secondaire;
+}
+
+.bouton-secondaire:pressed {
+    -fx-background-color: -couleur-bordure;
+}

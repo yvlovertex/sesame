@@ -3,9 +3,8 @@ package fr.sesame;
 import javafx.geometry.Insets;
 import javafx.geometry.Pos;
 import javafx.scene.control.Button;
-import javafx.scene.control.Hyperlink;
 import javafx.scene.control.Label;
-import javafx.scene.control.PasswordField;
+import javafx.scene.control.SplitPane;
 import javafx.scene.layout.BorderPane;
 import javafx.scene.layout.HBox;
 import javafx.scene.layout.Priority;
@@ -13,10 +12,6 @@ import javafx.scene.layout.Region;
 import javafx.scene.layout.StackPane;
 import javafx.scene.layout.VBox;
 import javafx.scene.shape.SVGPath;
-import javafx.application.Platform;
-import javafx.scene.control.Alert;
-import javafx.scene.control.Alert.AlertType;
-import javafx.scene.control.SplitPane;
 
 /**
  * Fenêtre principale : liste des entrées du coffre..
@@ -61,37 +56,38 @@ public class EcranPrincipal extends BorderPane {
         Region placeRestanteLaterale = new Region();
         VBox.setVgrow(placeRestanteLaterale, Priority.ALWAYS);
 
-        Button Verrouiller = new Button();
-        Verrouiller.setMaxWidth(Double.MAX_VALUE);
+        Button verrouiller = new Button("déverouiller");
+        verrouiller.setMaxWidth(Double.MAX_VALUE);
 
-        VBox vbox = new VBox(entree, entreeTest1, entreeTest2, placeRestanteLaterale, Verrouiller);
-        vbox.setSpacing(6);
-        vbox.setPadding(new Insets(16));
-        vbox.setPrefWidth(250);
-        vbox.setMinHeight(100);
-        vbox.getStyleClass().add("barre-laterale");
+        VBox barreLaterale = new VBox(entree, entreeTest1, entreeTest2, placeRestanteLaterale, verrouiller);
+        barreLaterale.setSpacing(6);
+        barreLaterale.setPadding(new Insets(16));
+        barreLaterale.setPrefWidth(250);
+        barreLaterale.setMinHeight(100);
+        barreLaterale.getStyleClass().add("barre-laterale");
 
 
         //ZONE CENTRALE
         Label tableEntree = new Label("Table des entrées");
 
-        VBox vboxEntree = new VBox(tableEntree);
-        vboxEntree.setPadding(new Insets(16));
-        vboxEntree.setMinWidth(360);
+        VBox zoneCentrale = new VBox(tableEntree);
+        zoneCentrale.setPadding(new Insets(16));
+        zoneCentrale.setMinWidth(360);
 
 
         //PANNEAU DE DETAIL
         Label detailEntree = new Label("provisoire");
-        VBox vboxDetail = new VBox(detailEntree);
-        vboxDetail.setPadding(new Insets(16));
-        vboxDetail.setPrefHeight(300);
-        vboxDetail.setMinHeight(220);
+        VBox panneauDetail = new VBox(detailEntree);
+        panneauDetail.setPadding(new Insets(16));
+        panneauDetail.setPrefHeight(300);
+        panneauDetail.setMinHeight(220);
         
 
         //LE SPLITPANE
-        SplitPane splitPaneCenter = new SplitPane(getItems().addAll(barreLaterale, zoneCentrale, panneauDetail));
+        SplitPane splitPaneCenter = new SplitPane();
+        splitPaneCenter.getItems().addAll(barreLaterale, zoneCentrale, panneauDetail);
         splitPaneCenter.setDividerPositions(0.2, 0.75);
-        splitPaneCenter.setResizableWithParent(barreLaterale, false);
+        SplitPane.setResizableWithParent(splitPaneCenter, false);
         setCenter(splitPaneCenter);
 
 
@@ -103,7 +99,8 @@ public class EcranPrincipal extends BorderPane {
         HBox hboxBot = new HBox(chiffre, regionBot, verrouillage);
         hboxBot.setAlignment(Pos.CENTER_LEFT); 
         hboxBot.setPrefHeight(36);
-        hboxBot.setPadding(new Insets(0, 16, 0, 16))
+        HBox.setHgrow(hboxBot, Priority.ALWAYS);
+        hboxBot.setPadding(new Insets(0, 16, 0, 16));
     
         hboxBot.getStyleClass().add("barre-etat");
 
