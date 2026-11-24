@@ -127,7 +127,7 @@ public class EcranConnexion extends BorderPane {
     }
 
     private void verifierMotDePasse() {
-        String champ = changerMotDePasse().getText();
+        String champ = champMotDePasse.getText();
 
         if (champ.isEmpty()) {
             return;
@@ -151,9 +151,30 @@ public class EcranConnexion extends BorderPane {
                 return;
             }
             // il reste des essais
-            changerMotDePasse().clear();
+            champMotDePasse.clear();
 
-            String isPluriel = "nombre d'essai" + (essaisRestants > 1) ? "s" : "";
+            String unS = (essaisRestants > 1) ? "s" : "";
+
+            String message = "Mot de passe incorrect. " + essaisRestants
+                    + " essai" + unS + " restant" + unS + ".";
+            afficherErreur(message);
+        }
+    }
+
+    private void afficherErreur(String message) {
+        messageErreur.setText(message);
+        messageErreur.setVisible(true);
+        messageErreur.setManaged(true);
+        if (! champMotDePasse.getStyleClass().contains("erreur")) {
+            champMotDePasse.getStyleClass().add("erreur");
+        }
+    }
+
+    private void effacerErreur() {
+        messageErreur.setVisible(false);
+        messageErreur.setManaged(false);
+        if (champMotDePasse.getStyleClass().contains("erreur")) {
+            champMotDePasse.getStyleClass().remove("erreur");
         }
     }
 
