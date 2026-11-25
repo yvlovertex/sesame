@@ -24,6 +24,13 @@ import javafx.scene.control.cell.PropertyValueFactory;
  */
 
 public class EcranPrincipal extends BorderPane {
+    private TableView<Entree> tableEntree;
+    private Label detailSite;
+    private Label detailIdentifiant;
+    private Label detailMotDePasse;
+    private Label detailCategorie;
+    private VBox panneauDetail;
+
     public EcranPrincipal() {
         // POUR LE TOP
         // Icône : un cadenas blanc dans un carré noir arrondi //
@@ -75,7 +82,7 @@ public class EcranPrincipal extends BorderPane {
 
 
         //ZONE CENTRALE
-        TableView<Entree> tableEntree = new TableView<>();
+        tableEntree = new TableView<>();
 
         // COLONNES
         TableColumn<Entree, String> siteColumn = new TableColumn<>("Site");
@@ -110,13 +117,38 @@ public class EcranPrincipal extends BorderPane {
 
 
         //PANNEAU DE DETAIL
-        Label detailEntree = new Label("provisoire");
-        VBox panneauDetail = new VBox(detailEntree);
+        Label detailTexte = new Label("détail");
+        detailTexte.getStyleClass().add("gras");
+
+        // LES 4 LIBELLES
+        Label siteText = new Label("Site");
+        siteText.getStyleClass().add("libelle");
+        Label identifiantText = new Label("Identifiant");
+        identifiantText.getStyleClass().add("libelle");
+        Label mdpText = new Label("Mot de passe");
+        mdpText.getStyleClass().add("libelle");
+        Label categorieText = new Label("Catégorie");
+        categorieText.getStyleClass().add("libelle");
+
+        // LES 4 VALEURS
+        detailSite = new Label();
+        detailIdentifiant = new Label();
+        detailMotDePasse = new Label();
+        detailCategorie = new Label();
+
+        panneauDetail = new VBox();
+        panneauDetail.getChildren().addAll(detailTexte, 
+            siteText, detailSite, 
+            identifiantText, detailIdentifiant,
+            mdpText, detailMotDePasse,
+            categorieText, detailCategorie);
+        panneauDetail.setSpacing(6);
         panneauDetail.setPadding(new Insets(16));
         panneauDetail.setPrefHeight(300);
         panneauDetail.setMinHeight(220);
         panneauDetail.getStyleClass().add("panneau-detail");
 
+        tableEntree.getSelectionModel().selectedItemProperty().addListener((obs, ancien, nouveau) -> affichage(nouveau));
 
         //LE SPLITPANE
         SplitPane splitPaneCenter = new SplitPane();
@@ -143,6 +175,20 @@ public class EcranPrincipal extends BorderPane {
     }
 
 
+    private void affichage(Entree entree) {
+        if (entree == null) {
+            detailSite.setText("");
+            detailIdentifiant.setText("");
+            detailMotDePasse.setText("");
+            detailCategorie.setText("");
+        } else {
+            detailSite.setText(entree.getSite());
+            detailIdentifiant.setText(entree.getIdentifiant());
+            detailMotDePasse.setText("**********");
+            detailCategorie.setText(entree.getCategorie());
+        }
+        
+    }
     
 
 }
