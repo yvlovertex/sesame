@@ -5,6 +5,9 @@ import javafx.geometry.Pos;
 import javafx.scene.control.Button;
 import javafx.scene.control.Label;
 import javafx.scene.control.SplitPane;
+import javafx.scene.control.TableColumn;
+import javafx.scene.control.TableView;
+import javafx.scene.control.cell.PropertyValueFactory;
 import javafx.scene.layout.BorderPane;
 import javafx.scene.layout.HBox;
 import javafx.scene.layout.Priority;
@@ -12,6 +15,8 @@ import javafx.scene.layout.Region;
 import javafx.scene.layout.StackPane;
 import javafx.scene.layout.VBox;
 import javafx.scene.shape.SVGPath;
+import javafx.scene.control.cell.PropertyValueFactory;
+
 
 /**
  * Fenêtre principale : liste des entrées du coffre..
@@ -49,15 +54,17 @@ public class EcranPrincipal extends BorderPane {
 
         // LA BARRE LATERALE
         Label entree = new Label("Toutes les entrées");
+        entree.getStyleClass().add("actif");
+
         Label entreeTest1 = new Label("Web");
         Label entreeTest2 = new Label("Important");
-
 
         Region placeRestanteLaterale = new Region();
         VBox.setVgrow(placeRestanteLaterale, Priority.ALWAYS);
 
-        Button verrouiller = new Button("déverouiller");
+        Button verrouiller = new Button("Verrouiller");
         verrouiller.setMaxWidth(Double.MAX_VALUE);
+        verrouiller.getStyleClass().add("bouton-secondaire");
 
         VBox barreLaterale = new VBox(entree, entreeTest1, entreeTest2, placeRestanteLaterale, verrouiller);
         barreLaterale.setSpacing(6);
@@ -68,7 +75,34 @@ public class EcranPrincipal extends BorderPane {
 
 
         //ZONE CENTRALE
-        Label tableEntree = new Label("Table des entrées");
+        TableView<Entree> tableEntree = new TableView<>();
+
+        // COLONNES
+        TableColumn<Entree, String> siteColumn = new TableColumn<>("Site");
+        siteColumn.setCellValueFactory(new PropertyValueFactory<>("site"));
+
+        TableColumn<Entree, String> idColumn = new TableColumn<>("Identifiant");
+        idColumn.setCellValueFactory(new PropertyValueFactory<>("identifiant"));
+
+        TableColumn<Entree, String> mdpColumn = new TableColumn<>("Mot de passe");
+        mdpColumn.setCellValueFactory(new PropertyValueFactory<>("motDePasse"));
+
+        TableColumn<Entree, String> categorieColumn = new TableColumn<>("Catégorie");
+        categorieColumn.setCellValueFactory(new PropertyValueFactory<>("categorie"));
+
+        tableEntree.getColumns().add(siteColumn);
+        tableEntree.getColumns().add(idColumn);
+        tableEntree.getColumns().add(mdpColumn);
+        tableEntree.getColumns().add(categorieColumn);
+
+        tableEntree.setColumnResizePolicy(TableView.CONSTRAINED_RESIZE_POLICY_FLEX_LAST_COLUMN);
+
+        // Entrées de démonstration, le temps que la partie données soit prête
+        tableEntree.getItems().add(new Entree("github.com", "julyan", "motdepasse", "Web"));
+        tableEntree.getItems().add(new Entree("ametice.univ-amu.fr", "jklein", "motdepasse", "École"));
+        tableEntree.getItems().add(new Entree("leboncoin.fr", "yvlovertex", "motdepasse", "Important"));
+
+        VBox.setVgrow(tableEntree, Priority.ALWAYS);
 
         VBox zoneCentrale = new VBox(tableEntree);
         zoneCentrale.setPadding(new Insets(16));
@@ -81,13 +115,14 @@ public class EcranPrincipal extends BorderPane {
         panneauDetail.setPadding(new Insets(16));
         panneauDetail.setPrefHeight(300);
         panneauDetail.setMinHeight(220);
-        
+        panneauDetail.getStyleClass().add("panneau-detail");
+
 
         //LE SPLITPANE
         SplitPane splitPaneCenter = new SplitPane();
         splitPaneCenter.getItems().addAll(barreLaterale, zoneCentrale, panneauDetail);
         splitPaneCenter.setDividerPositions(0.2, 0.75);
-        SplitPane.setResizableWithParent(splitPaneCenter, false);
+        SplitPane.setResizableWithParent(barreLaterale, false);
         setCenter(splitPaneCenter);
 
 
@@ -99,7 +134,7 @@ public class EcranPrincipal extends BorderPane {
         HBox hboxBot = new HBox(chiffre, regionBot, verrouillage);
         hboxBot.setAlignment(Pos.CENTER_LEFT); 
         hboxBot.setPrefHeight(36);
-        HBox.setHgrow(hboxBot, Priority.ALWAYS);
+        HBox.setHgrow(regionBot, Priority.ALWAYS);
         hboxBot.setPadding(new Insets(0, 16, 0, 16));
     
         hboxBot.getStyleClass().add("barre-etat");
