@@ -8,6 +8,8 @@ import javafx.scene.control.SplitPane;
 import javafx.scene.control.TableColumn;
 import javafx.scene.control.TableView;
 import javafx.scene.control.cell.PropertyValueFactory;
+import javafx.scene.input.Clipboard;
+import javafx.scene.input.ClipboardContent;
 import javafx.scene.layout.BorderPane;
 import javafx.scene.layout.HBox;
 import javafx.scene.layout.Priority;
@@ -16,6 +18,7 @@ import javafx.scene.layout.StackPane;
 import javafx.scene.layout.VBox;
 import javafx.scene.shape.SVGPath;
 import javafx.scene.control.cell.PropertyValueFactory;
+import javafx.scene.input.Clipboard;
 
 
 /**
@@ -80,6 +83,7 @@ public class EcranPrincipal extends BorderPane {
         barreLaterale.setMinHeight(100);
         barreLaterale.getStyleClass().add("barre-laterale");
 
+        
 
         //ZONE CENTRALE
         tableEntree = new TableView<>();
@@ -136,12 +140,32 @@ public class EcranPrincipal extends BorderPane {
         detailMotDePasse = new Label();
         detailCategorie = new Label();
 
+        // LES 3 BOUTONS
+        Button boutonCopier = new Button("Copier le mot de passe");
+        boutonCopier.getStyleClass().add("bouton-principal");
+
+        Button boutonModifier = new Button("Modifier");
+        boutonModifier.getStyleClass().add("bouton-secondaire");
+
+        Button boutonSupprimer = new Button("Supprimer");
+        boutonSupprimer.getStyleClass().add("bouton-secondaire");
+
+        boutonCopier.setOnAction(e -> copierMotDePasse());
+
+        HBox ligne = new HBox(boutonModifier, boutonSupprimer);
+        ligne.setSpacing(8);
+        HBox.setHgrow(boutonModifier, Priority.ALWAYS);
+        HBox.setHgrow(boutonSupprimer, Priority.ALWAYS);
+
+
         panneauDetail = new VBox();
         panneauDetail.getChildren().addAll(detailTexte, 
             siteText, detailSite, 
             identifiantText, detailIdentifiant,
             mdpText, detailMotDePasse,
-            categorieText, detailCategorie);
+            categorieText, detailCategorie,
+            boutonCopier, ligne
+        );
         panneauDetail.setSpacing(6);
         panneauDetail.setPadding(new Insets(16));
         panneauDetail.setPrefHeight(300);
@@ -188,6 +212,19 @@ public class EcranPrincipal extends BorderPane {
             detailCategorie.setText(entree.getCategorie());
         }
         
+    }
+
+    private void copierMotDePasse() {
+        Entree myEntree = tableEntree.getSelectionModel().getSelectedItem();
+        if (myEntree == null) {
+            return;
+        }
+
+        Clipboard clipboardSystem = Clipboard.getSystemClipboard();
+        ClipboardContent clipboard = new ClipboardContent();
+
+        clipboard.putString(myEntree.getMotDePasse());
+        clipboardSystem.setContent(clipboard);
     }
     
 
