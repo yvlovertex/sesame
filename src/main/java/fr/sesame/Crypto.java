@@ -8,6 +8,7 @@ import javax.crypto.spec.GCMParameterSpec;
 import javax.crypto.spec.PBEKeySpec;
 import javax.crypto.spec.SecretKeySpec;
 import java.nio.ByteBuffer;
+import java.nio.charset.Charset;
 import java.nio.charset.StandardCharsets;
 import java.security.NoSuchAlgorithmException;
 import java.security.SecureRandom;
@@ -40,13 +41,13 @@ public class Crypto {
     public Crypto(char[] mdp, byte[] sel)
             throws NoSuchAlgorithmException, InvalidKeySpecException {
         this.key = derivKey(mdp, sel);
-        this.random = 
+        this.random = new SecureRandom();
     }
 
 
     public static byte[] generateSalt() {
-        byte sel = new byte[SALT_LENGTH_BYTE];
-        SecureRandom.nextBytes(sel);
+        byte[] sel = new byte[SALT_LENGTH_BYTE];
+        SALT_RANDOM.nextBytes(sel);
         return sel;
     }
 
@@ -64,11 +65,18 @@ public class Crypto {
 
     public String encrypt(String plainText) throws Exception {
         byte[] iv = new byte[IV_LENGTH_BYTE];
-        iv = SecureRandom(iv);
+        random.nextBytes(iv);
         GCMParameterSpec parametre = new GCMParameterSpec(TAG_LENGTH_BIT, iv);
-        SecretKeyFactory factory = SecretKeyFactory.getInstance(KDF_ALGORITHM);
-                                                                                    //continuer ici
+        Cipher ci = Cipher.getInstance(ALGORITHM);
+        ci.init(Cipher.ENCRYPT_MODE, this.key, parametre);
+        byte[] clairBytes = plainText.getBytes(StandardCharsets.UTF_8); // on encode le text en UTF8 et on stock ses octes dans un tableau
+        byte[] chiffre = ci.doFinal(clairBytes);    
+        ByteBuffer buff = ByteBuffer.allocate(iv.length + chiffre.length);
+        Base64.Encoder b = Base64.getEncoder();
+        buff.put(iv);
+        buff.put(chiffre);
 
+        return Base64.getEncoder().encodeToString(buff.array());
     }
 
 
