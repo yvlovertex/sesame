@@ -67,15 +67,15 @@ public class EcranPrincipal extends BorderPane {
         Button boutonNouvelle = new Button("nouveau mdp");
         boutonNouvelle.getStyleClass().add("bouton-principal");
 
-        HBox hbox = new HBox(10, fondIcone, titre, coffreVault, boutonNouvelle);
+        Region regionTop = new Region();
+        HBox.setHgrow(regionTop, Priority.ALWAYS);
+
+        HBox hbox = new HBox(10, fondIcone, titre, coffreVault, regionTop, boutonNouvelle);
         hbox.setAlignment(Pos.CENTER_LEFT);
         hbox.setPrefHeight(56);
         hbox.setPadding(new Insets(0, 16, 0, 16));
         hbox.getStyleClass().add("en-tete");
         setTop(hbox);
-
-        Region regionTop = new Region();
-        HBox.setHgrow(regionTop, Priority.ALWAYS);
 
         // LA BARRE LATERALE
         Label entree = new Label("Toutes les entrées");
@@ -184,6 +184,7 @@ public class EcranPrincipal extends BorderPane {
         boutonSupprimer.disableProperty().bind(tableEntree.getSelectionModel().selectedItemProperty().isNull());
         
 
+        boutonNouvelle.setOnAction(e -> nouvelleEntree());
         boutonCopier.setOnAction(e -> copierMotDePasse());
         boutonSupprimer.setOnAction(e -> supprimerEntree());
         btnVerrouiller.setOnAction(e -> verrouiller());
@@ -248,6 +249,18 @@ public class EcranPrincipal extends BorderPane {
             detailCategorie.setText(entree.getCategorie());
         }
         
+    }
+
+    /**
+     * Ouvre le dialogue de saisie et ajoute l'entrée saisie à la table.
+     */
+    private void nouvelleEntree() {
+        DialogueEntree dialogue = new DialogueEntree();
+        Optional<Entree> resultat = dialogue.showAndWait();
+        resultat.ifPresent(entree -> {
+            tableEntree.getItems().add(entree);
+            tableEntree.getSelectionModel().select(entree);
+        });
     }
 
     private void copierMotDePasse() {
