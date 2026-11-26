@@ -82,11 +82,11 @@ public class EcranPrincipal extends BorderPane {
         Region placeRestanteLaterale = new Region();
         VBox.setVgrow(placeRestanteLaterale, Priority.ALWAYS);
 
-        Button verrouiller = new Button("Verrouiller");
-        verrouiller.setMaxWidth(Double.MAX_VALUE);
-        verrouiller.getStyleClass().add("bouton-secondaire");
+        Button btnVerrouiller = new Button("Verrouiller");
+        btnVerrouiller.setMaxWidth(Double.MAX_VALUE);
+        btnVerrouiller.getStyleClass().add("bouton-secondaire");
 
-        VBox barreLaterale = new VBox(entree, entreeTest1, entreeTest2, placeRestanteLaterale, verrouiller);
+        VBox barreLaterale = new VBox(entree, entreeTest1, entreeTest2, placeRestanteLaterale, btnVerrouiller);
         barreLaterale.setSpacing(6);
         barreLaterale.setPadding(new Insets(16));
         barreLaterale.setPrefWidth(250);
@@ -171,6 +171,7 @@ public class EcranPrincipal extends BorderPane {
 
         boutonCopier.setOnAction(e -> copierMotDePasse());
         boutonSupprimer.setOnAction(e -> supprimerEntree());
+        btnVerrouiller.setOnAction(e -> verrouiller());
 
         HBox ligne = new HBox(boutonModifier, boutonSupprimer);
         ligne.setSpacing(8);
@@ -275,5 +276,14 @@ public class EcranPrincipal extends BorderPane {
         if (reponse.isPresent() && reponse.get() == ButtonType.OK) {
             tableEntree.getItems().remove(myEntree);
         }
+    }
+
+    private void verrouiller() {
+        effacerPressePapiers();
+        minuteurPressePapiers.stop();
+
+        EcranConnexion verrouillageEcran = new EcranConnexion();
+        getScene().setRoot(verrouillageEcran);
+        verrouillageEcran.donnerLeFocus();
     }
 }
