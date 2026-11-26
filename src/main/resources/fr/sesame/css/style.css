@@ -1,10 +1,15 @@
 /*
- * Feuille de style unique de Sésame (appliquée par-dessus le thème Modena).
+ * Feuille de style unique de Sésame, appliquée par-dessus le thème Modena.
+ *
  * Palette des maquettes : gris neutres, boutons principaux noirs,
  * couleur réservée aux alertes (rouge = expiré / erreur, orange = bientôt).
  *
  * Les noms de classes décrivent le RÔLE de l'élément (bouton-principal, lien...)
  * et non son apparence (noir, gris...) : si on change une couleur, le nom reste juste.
+ *
+ * Les sélecteurs qui commencent par .table-view, .dialog-pane, .check-box...
+ * ciblent des classes que JavaFX pose LUI-MÊME sur ses composants internes :
+ * rien à ajouter dans le code Java pour qu'ils s'appliquent.
  */
 
 /* ===================== Variables et réglages généraux ===================== */
@@ -12,10 +17,14 @@
 .root {
     -couleur-texte: #18181b;
     -couleur-texte-secondaire: #6b6b73;
+    -couleur-texte-tertiaire: #9b9ba3;
     -couleur-lien: #52525b;
     -couleur-fond: #ffffff;
-    -couleur-fond-doux: #f7f7f8;
-    -couleur-bordure: #dedee2;
+    -couleur-fond-doux: #fafafa;
+    -couleur-fond-survol: #f4f4f5;
+    -couleur-fond-selection: #ededee;
+    -couleur-bordure: #e4e4e7;
+    -couleur-bordure-forte: #d4d4d8;
     -couleur-principale: #18181b;
     -couleur-principale-survol: #3f3f46;
     -couleur-danger: #c0261c;
@@ -25,6 +34,11 @@
     -fx-font-size: 14px;
     -fx-background-color: -couleur-fond;
     -fx-text-fill: -couleur-texte;
+
+    /* Modena dessine un halo bleu autour du composant actif : on le neutralise
+       partout, chaque composant redéfinit ensuite son propre style de focus. */
+    -fx-focus-color: transparent;
+    -fx-faint-focus-color: transparent;
 }
 
 /* ===================== Textes ===================== */
@@ -36,17 +50,55 @@
     -fx-text-fill: -couleur-texte;
 }
 
+/* Titre d'une zone à l'intérieur d'un écran ("Toutes les entrées") */
+.titre-section {
+    -fx-font-size: 24px;
+    -fx-font-weight: bold;
+    -fx-text-fill: -couleur-texte;
+}
+
+/* Nom de l'entrée en haut du panneau de détail */
+.titre-detail {
+    -fx-font-size: 19px;
+    -fx-font-weight: bold;
+    -fx-text-fill: -couleur-texte;
+}
+
+/* Texte mis en avant sans être un titre ("Coffre") */
+.gras {
+    -fx-font-size: 15px;
+    -fx-font-weight: bold;
+    -fx-text-fill: -couleur-texte;
+}
+
 /* Texte discret ("coffre.vault") */
 .texte-secondaire {
     -fx-font-size: 15px;
     -fx-text-fill: -couleur-texte-secondaire;
 }
 
-/* Libellé au-dessus d'un champ ("Mot de passe maître") */
+/* Libellé au-dessus d'un champ ou d'une valeur ("Mot de passe maître") */
 .libelle {
-    -fx-font-size: 14px;
-    -fx-font-weight: 600;
+    -fx-font-size: 13px;
+    -fx-text-fill: -couleur-texte-secondaire;
+}
+
+/* Valeur affichée sous un libellé, dans le panneau de détail */
+.valeur {
+    -fx-font-size: 15px;
     -fx-text-fill: -couleur-texte;
+}
+
+/* Petit titre de rubrique dans la barre latérale ("Sécurité") */
+.titre-rubrique {
+    -fx-font-size: 12px;
+    -fx-text-fill: -couleur-texte-tertiaire;
+}
+
+/* Nombre d'entrées affiché à côté d'un titre ou d'une catégorie */
+.compteur {
+    -fx-font-size: 14px;
+    -fx-text-fill: -couleur-texte-tertiaire;
 }
 
 /* Mention en pied de page ("Chiffrement AES-256-GCM...") */
@@ -61,17 +113,49 @@
     -fx-text-fill: -couleur-danger;
 }
 
-/* ===================== Icône cadenas ===================== */
+/* États d'expiration : la couleur est réservée à l'information importante */
+.expire {
+    -fx-text-fill: -couleur-danger;
+}
+
+.bientot {
+    -fx-text-fill: -couleur-attention;
+}
+
+/* ===================== Icône cadenas et pastilles ===================== */
 
 /* Carré noir arrondi qui entoure le dessin */
 .icone-fond {
     -fx-background-color: -couleur-principale;
-    -fx-background-radius: 10;
+    -fx-background-radius: 9;
 }
 
 /* Le dessin lui-même (SVGPath) */
 .icone-dessin {
     -fx-fill: white;
+}
+
+/* Carré gris clair contenant l'initiale d'une entrée (S, G, B...) */
+.pastille {
+    -fx-background-color: -couleur-fond-survol;
+    -fx-background-radius: 8;
+    -fx-min-width: 32px;
+    -fx-min-height: 32px;
+    -fx-max-width: 32px;
+    -fx-max-height: 32px;
+    -fx-alignment: center;
+    -fx-font-size: 13px;
+    -fx-font-weight: bold;
+    -fx-text-fill: -couleur-texte-secondaire;
+}
+
+/* Version agrandie, en tête du panneau de détail */
+.pastille-grande {
+    -fx-min-width: 40px;
+    -fx-min-height: 40px;
+    -fx-max-width: 40px;
+    -fx-max-height: 40px;
+    -fx-font-size: 16px;
 }
 
 /* ===================== Champs de saisie ===================== */
@@ -87,6 +171,7 @@
     -fx-padding: 0 12 0 12;
     -fx-font-size: 15px;
     -fx-text-fill: -couleur-texte;
+    -fx-prompt-text-fill: -couleur-texte-tertiaire;
 }
 
 /* Champ actif : bordure noire au lieu du halo bleu de Modena */
@@ -102,16 +187,48 @@
     -fx-border-color: -couleur-danger;
 }
 
+/* Champ en lecture seule du panneau de détail (mot de passe masqué) */
+.champ-lecture {
+    -fx-background-color: -couleur-fond-doux;
+    -fx-background-radius: 8;
+    -fx-border-color: -couleur-bordure;
+    -fx-border-radius: 8;
+    -fx-padding: 8 12 8 12;
+    -fx-font-family: "Consolas", monospace;
+    -fx-text-fill: -couleur-texte;
+}
+
+/* Zone de notes multi-lignes : le fond du TextArea sert de bordure,
+   et .content dessine le vrai fond blanc par-dessus. */
+.text-area {
+    -fx-background-color: -couleur-bordure;
+    -fx-background-radius: 8;
+    -fx-padding: 1;
+    -fx-font-size: 14px;
+}
+
+.text-area .content {
+    -fx-background-color: white;
+    -fx-background-radius: 7;
+    -fx-padding: 8 10 8 10;
+}
+
+.text-area:focused {
+    -fx-background-color: -couleur-principale;
+}
+
 /* ===================== Boutons ===================== */
 
-/* Bouton principal noir ("Déverrouiller", "Enregistrer"...) */
+/* Bouton principal noir ("Déverrouiller", "Enregistrer", "Nouvelle entrée") */
 .bouton-principal,
 .bouton-principal:focused {
     -fx-background-color: -couleur-principale;
     -fx-background-radius: 8;
     -fx-background-insets: 0;
+    -fx-border-color: transparent;
     -fx-text-fill: white;
-    -fx-font-size: 15px;
+    -fx-font-size: 14px;
+    -fx-padding: 8 16 8 16;
     -fx-cursor: hand;
 }
 
@@ -121,6 +238,100 @@
 
 .bouton-principal:pressed {
     -fx-background-color: black;
+}
+
+/* Bouton secondaire blanc bordé ("Modifier", "Copier", "Verrouiller") */
+.bouton-secondaire,
+.bouton-secondaire:focused {
+    -fx-background-color: -couleur-fond;
+    -fx-background-radius: 8;
+    -fx-background-insets: 0;
+    -fx-border-color: -couleur-bordure;
+    -fx-border-width: 1;
+    -fx-border-radius: 8;
+    -fx-text-fill: -couleur-texte;
+    -fx-font-size: 14px;
+    -fx-padding: 8 16 8 16;
+    -fx-cursor: hand;
+}
+
+.bouton-secondaire:hover {
+    -fx-background-color: -couleur-fond-survol;
+    -fx-border-color: -couleur-bordure-forte;
+}
+
+.bouton-secondaire:pressed {
+    -fx-background-color: -couleur-fond-selection;
+}
+
+/* Action destructrice : bordé comme un secondaire, mais texte rouge.
+   Le rouge sur le TEXTE et non sur le fond : on signale sans crier. */
+.bouton-danger,
+.bouton-danger:focused {
+    -fx-background-color: -couleur-fond;
+    -fx-background-radius: 8;
+    -fx-background-insets: 0;
+    -fx-border-color: -couleur-bordure;
+    -fx-border-width: 1;
+    -fx-border-radius: 8;
+    -fx-text-fill: -couleur-danger;
+    -fx-font-size: 14px;
+    -fx-padding: 8 16 8 16;
+    -fx-cursor: hand;
+}
+
+.bouton-danger:hover {
+    -fx-background-color: #fdf2f2;
+    -fx-border-color: -couleur-danger;
+}
+
+/* Bouton désactivé : visible, mais clairement inactif */
+.bouton-principal:disabled,
+.bouton-secondaire:disabled,
+.bouton-danger:disabled {
+    -fx-opacity: 0.4;
+    -fx-cursor: default;
+}
+
+/* Petit bouton carré ("-", "+", croix de fermeture) */
+.bouton-carre {
+    -fx-background-color: -couleur-fond;
+    -fx-background-radius: 6;
+    -fx-border-color: -couleur-bordure;
+    -fx-border-radius: 6;
+    -fx-min-width: 32px;
+    -fx-min-height: 32px;
+    -fx-padding: 0;
+    -fx-font-size: 15px;
+    -fx-text-fill: -couleur-texte;
+    -fx-cursor: hand;
+}
+
+.bouton-carre:hover {
+    -fx-background-color: -couleur-fond-survol;
+}
+
+/* Bouton d'un groupe de choix exclusif ("30 jours / 90 jours / 1 an / Jamais").
+   Ajouter la classe "choisi" sur celui qui est actif. */
+.bouton-choix {
+    -fx-background-color: -couleur-fond;
+    -fx-background-radius: 8;
+    -fx-border-color: -couleur-bordure;
+    -fx-border-radius: 8;
+    -fx-text-fill: -couleur-texte;
+    -fx-font-size: 14px;
+    -fx-padding: 7 14 7 14;
+    -fx-cursor: hand;
+}
+
+.bouton-choix:hover {
+    -fx-background-color: -couleur-fond-survol;
+}
+
+.bouton-choix.choisi {
+    -fx-background-color: -couleur-principale;
+    -fx-border-color: -couleur-principale;
+    -fx-text-fill: white;
 }
 
 /* ===================== Liens ===================== */
@@ -141,14 +352,7 @@
     -fx-underline: true;
 }
 
-/* ===================== Écran principal ===================== */
-
-/* Texte mis en avant sans être un grand titre ("Coffre") */
-.gras {
-    -fx-font-size: 15px;
-    -fx-font-weight: bold;
-    -fx-text-fill: -couleur-texte;
-}
+/* ===================== En-tête ===================== */
 
 /* Bandeau du haut : fond blanc, séparé du reste par un filet en bas */
 .en-tete {
@@ -157,32 +361,165 @@
     -fx-border-width: 0 0 1 0;
 }
 
-/* Colonne de gauche (catégories + bouton Verrouiller) */
+/* ===================== Barre latérale ===================== */
+
 .barre-laterale {
     -fx-background-color: -couleur-fond-doux;
 }
 
-/* Les libellés de la colonne de gauche : cliquables au survol */
+/* Catégorie cliquable de la colonne de gauche */
 .barre-laterale .label {
     -fx-font-size: 14px;
     -fx-text-fill: -couleur-lien;
-    -fx-padding: 6 8 6 8;
-    -fx-background-radius: 6;
+    -fx-padding: 7 10 7 10;
+    -fx-background-radius: 7;
+    -fx-cursor: hand;
+}
+
+.barre-laterale .label:hover {
+    -fx-background-color: -couleur-fond-survol;
+    -fx-text-fill: -couleur-texte;
 }
 
 /* Catégorie actuellement affichée (classe "actif" ajoutée en plus) */
 .barre-laterale .label.actif {
-    -fx-background-color: -couleur-bordure;
+    -fx-background-color: -couleur-fond-selection;
     -fx-text-fill: -couleur-texte;
     -fx-font-weight: bold;
 }
 
-/* Panneau de détail d'une entrée */
+/* Les titres de rubrique et les compteurs ne sont pas cliquables :
+   on annule le curseur main et le fond au survol hérités ci-dessus. */
+.barre-laterale .label.titre-rubrique,
+.barre-laterale .label.compteur {
+    -fx-cursor: default;
+    -fx-padding: 7 0 7 0;
+    -fx-text-fill: -couleur-texte-tertiaire;
+}
+
+.barre-laterale .label.titre-rubrique:hover,
+.barre-laterale .label.compteur:hover {
+    -fx-background-color: transparent;
+    -fx-text-fill: -couleur-texte-tertiaire;
+}
+
+.barre-laterale .label.titre-rubrique {
+    -fx-font-size: 12px;
+}
+
+/* ===================== Table des entrées ===================== */
+
+/* Modena entoure la table d'un cadre et la remplit de gris : on efface tout. */
+.table-view,
+.table-view:focused {
+    -fx-background-color: transparent;
+    -fx-background-insets: 0;
+    -fx-border-color: transparent;
+    -fx-padding: 0;
+    -fx-table-cell-border-color: transparent;
+    -fx-cell-size: 56px;
+}
+
+/* Ligne d'en-tête : pas de fond, un simple filet en dessous */
+.table-view .column-header-background,
+.table-view .column-header-background .filler {
+    -fx-background-color: transparent;
+}
+
+.table-view .column-header {
+    -fx-background-color: transparent;
+    -fx-border-color: -couleur-bordure;
+    -fx-border-width: 0 0 1 0;
+    -fx-size: 44px;
+    -fx-padding: 0 8 0 8;
+}
+
+.table-view .column-header .label {
+    -fx-text-fill: -couleur-texte-secondaire;
+    -fx-font-size: 13px;
+    -fx-font-weight: normal;
+    -fx-alignment: center-left;
+    -fx-padding: 0;
+}
+
+/* Lignes : fond blanc, filet de séparation, pas de zébrage */
+.table-row-cell,
+.table-row-cell:odd {
+    -fx-background-color: -couleur-fond;
+    -fx-background-insets: 0;
+    -fx-border-color: -couleur-bordure;
+    -fx-border-width: 0 0 1 0;
+}
+
+.table-row-cell:hover {
+    -fx-background-color: -couleur-fond-doux;
+}
+
+/* Ligne sélectionnée : gris clair et texte noir, et non le bleu de Modena */
+.table-row-cell:selected,
+.table-view:focused .table-row-cell:selected {
+    -fx-background-color: -couleur-fond-selection;
+}
+
+.table-row-cell:selected .text,
+.table-view:focused .table-row-cell:selected .text {
+    -fx-fill: -couleur-texte;
+}
+
+/* Lignes vides sous les données : ni fond ni filet */
+.table-row-cell:empty,
+.table-row-cell:empty:hover {
+    -fx-background-color: transparent;
+    -fx-border-color: transparent;
+}
+
+.table-cell {
+    -fx-border-color: transparent;
+    -fx-padding: 0 8 0 8;
+    -fx-font-size: 14px;
+    -fx-text-fill: -couleur-texte;
+    -fx-alignment: center-left;
+}
+
+/* Mot de passe masqué : chasse fixe, pour aligner les puces */
+.masque {
+    -fx-font-family: "Consolas", monospace;
+}
+
+/* Colonne du mot de passe dans la table */
+.table-cell.masque {
+    -fx-font-family: "Consolas", monospace;
+    -fx-text-fill: -couleur-texte-tertiaire;
+    -fx-font-size: 15px;
+}
+
+/* Texte affiché quand la table est vide */
+.table-view .placeholder .label {
+    -fx-text-fill: -couleur-texte-tertiaire;
+    -fx-font-size: 14px;
+}
+
+/* ===================== Panneau de détail ===================== */
+
 .panneau-detail {
     -fx-background-color: -couleur-fond;
 }
 
-/* Barre d'état du bas : petit texte gris, filet en haut */
+/* Jauge de robustesse : 4 segments côte à côte.
+   Ajouter "rempli" sur les segments actifs. */
+.segment-jauge {
+    -fx-background-color: -couleur-bordure;
+    -fx-background-radius: 2;
+    -fx-min-height: 4px;
+    -fx-max-height: 4px;
+}
+
+.segment-jauge.rempli {
+    -fx-background-color: -couleur-principale;
+}
+
+/* ===================== Barre d'état ===================== */
+
 .barre-etat {
     -fx-background-color: -couleur-fond-doux;
     -fx-border-color: -couleur-bordure;
@@ -196,40 +533,172 @@
 
 /* ===================== SplitPane ===================== */
 
-/* On enlève le fond et les marges que Modena ajoute par défaut */
 .split-pane {
     -fx-background-color: transparent;
     -fx-background-insets: 0;
     -fx-padding: 0;
 }
 
-/* Barre de séparation : un simple filet d'1 pixel, curseur de redimensionnement */
 .split-pane > .split-pane-divider {
     -fx-background-color: -couleur-bordure;
     -fx-padding: 0 0.5 0 0.5;
 }
 
-/* ===================== Bouton secondaire ===================== */
+/* ===================== Barres de défilement ===================== */
 
-/* Bouton discret bordé ("Verrouiller") : moins fort que .bouton-principal */
-.bouton-secondaire,
-.bouton-secondaire:focused {
+.scroll-bar {
+    -fx-background-color: transparent;
+}
+
+.scroll-bar .track {
+    -fx-background-color: transparent;
+    -fx-border-color: transparent;
+}
+
+.scroll-bar .thumb {
+    -fx-background-color: -couleur-bordure-forte;
+    -fx-background-radius: 4;
+}
+
+.scroll-bar .thumb:hover {
+    -fx-background-color: -couleur-texte-tertiaire;
+}
+
+/* Les flèches aux extrémités n'existent pas dans les maquettes */
+.scroll-bar .increment-button,
+.scroll-bar .decrement-button {
+    -fx-background-color: transparent;
+    -fx-padding: 0;
+}
+
+.scroll-bar .increment-arrow,
+.scroll-bar .decrement-arrow {
+    -fx-padding: 0;
+}
+
+/* ===================== Cases à cocher et listes déroulantes ===================== */
+
+.check-box {
+    -fx-font-size: 14px;
+    -fx-text-fill: -couleur-texte;
+    -fx-cursor: hand;
+}
+
+.check-box .box {
+    -fx-background-color: white;
+    -fx-background-radius: 5;
+    -fx-border-color: -couleur-bordure-forte;
+    -fx-border-radius: 5;
+    -fx-padding: 3;
+}
+
+.check-box:selected .box {
+    -fx-background-color: -couleur-principale;
+    -fx-border-color: -couleur-principale;
+}
+
+.check-box:selected .mark {
+    -fx-background-color: white;
+}
+
+.combo-box,
+.combo-box:focused {
+    -fx-background-color: white;
+    -fx-background-radius: 8;
+    -fx-background-insets: 0;
+    -fx-border-color: -couleur-bordure;
+    -fx-border-radius: 8;
+    -fx-padding: 4 8 4 8;
+    -fx-cursor: hand;
+}
+
+.combo-box .list-cell {
+    -fx-text-fill: -couleur-texte;
+    -fx-font-size: 14px;
+    -fx-padding: 4 4 4 4;
+}
+
+.combo-box-popup .list-view {
+    -fx-background-color: white;
+    -fx-background-radius: 8;
+    -fx-border-color: -couleur-bordure;
+    -fx-border-radius: 8;
+    -fx-effect: dropshadow(gaussian, rgba(0, 0, 0, 0.12), 12, 0, 0, 4);
+}
+
+.combo-box-popup .list-view .list-cell:filled:hover {
+    -fx-background-color: -couleur-fond-survol;
+    -fx-text-fill: -couleur-texte;
+}
+
+/* ===================== Boîtes de dialogue ===================== */
+
+/* S'applique aux Alert ET aux Dialog : même classe posée par JavaFX. */
+.dialog-pane {
+    -fx-background-color: -couleur-fond;
+    -fx-background-radius: 12;
+    -fx-border-color: -couleur-bordure;
+    -fx-border-radius: 12;
+    -fx-padding: 0;
+}
+
+.dialog-pane > .header-panel {
+    -fx-background-color: -couleur-fond;
+    -fx-padding: 20 24 4 24;
+}
+
+.dialog-pane > .header-panel .label {
+    -fx-font-size: 20px;
+    -fx-font-weight: bold;
+    -fx-text-fill: -couleur-texte;
+    -fx-wrap-text: true;
+}
+
+.dialog-pane > .content,
+.dialog-pane > .content.label {
+    -fx-padding: 8 24 16 24;
+    -fx-font-size: 14px;
+    -fx-text-fill: -couleur-texte-secondaire;
+    -fx-wrap-text: true;
+}
+
+.dialog-pane > .button-bar > .container {
+    -fx-padding: 12 24 20 24;
+}
+
+/* Les boutons d'une Alert prennent l'aspect secondaire,
+   sauf celui par défaut qui devient noir. */
+.dialog-pane .button {
     -fx-background-color: -couleur-fond;
     -fx-background-radius: 8;
     -fx-background-insets: 0;
     -fx-border-color: -couleur-bordure;
-    -fx-border-width: 1;
     -fx-border-radius: 8;
     -fx-text-fill: -couleur-texte;
     -fx-font-size: 14px;
+    -fx-padding: 8 16 8 16;
     -fx-cursor: hand;
 }
 
-.bouton-secondaire:hover {
-    -fx-background-color: -couleur-fond-doux;
-    -fx-border-color: -couleur-texte-secondaire;
+.dialog-pane .button:hover {
+    -fx-background-color: -couleur-fond-survol;
 }
 
-.bouton-secondaire:pressed {
-    -fx-background-color: -couleur-bordure;
+.dialog-pane .button:default {
+    -fx-background-color: -couleur-principale;
+    -fx-border-color: -couleur-principale;
+    -fx-text-fill: white;
+}
+
+.dialog-pane .button:default:hover {
+    -fx-background-color: -couleur-principale-survol;
+}
+
+/* Cadre gris clair regroupant un bloc d'options (générateur de mot de passe) */
+.encadre {
+    -fx-background-color: -couleur-fond-doux;
+    -fx-background-radius: 10;
+    -fx-border-color: -couleur-bordure;
+    -fx-border-radius: 10;
+    -fx-padding: 16;
 }

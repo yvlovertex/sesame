@@ -64,13 +64,18 @@ public class EcranPrincipal extends BorderPane {
         Label coffreVault = new Label("coffre.vault");
         coffreVault.getStyleClass().add("texte-secondaire");
 
-        HBox hbox = new HBox(10, fondIcone, titre, coffreVault);
+        Button boutonNouvelle = new Button("nouveau mdp");
+        boutonNouvelle.getStyleClass().add("bouton-principal");
+
+        HBox hbox = new HBox(10, fondIcone, titre, coffreVault, boutonNouvelle);
         hbox.setAlignment(Pos.CENTER_LEFT);
         hbox.setPrefHeight(56);
         hbox.setPadding(new Insets(0, 16, 0, 16));
         hbox.getStyleClass().add("en-tete");
         setTop(hbox);
 
+        Region regionTop = new Region();
+        HBox.setHgrow(regionTop, Priority.ALWAYS);
 
         // LA BARRE LATERALE
         Label entree = new Label("Toutes les entrées");
@@ -125,14 +130,20 @@ public class EcranPrincipal extends BorderPane {
 
         VBox.setVgrow(tableEntree, Priority.ALWAYS);
 
-        VBox zoneCentrale = new VBox(tableEntree);
+        tableEntree.setPlaceholder(new Label("Aucune entrée dans ce coffre."));
+
+        Label titreSection = new Label("Toutes les entrées");
+        titreSection.getStyleClass().add("titre-section");
+
+        VBox zoneCentrale = new VBox(titreSection, tableEntree);
+        zoneCentrale.setSpacing(12);
         zoneCentrale.setPadding(new Insets(16));
         zoneCentrale.setMinWidth(360);
 
 
         //PANNEAU DE DETAIL
         Label detailTexte = new Label("détail");
-        detailTexte.getStyleClass().add("gras");
+        detailTexte.getStyleClass().add("titre-detail");
 
         // LES 4 LIBELLES
         Label siteText = new Label("Site");
@@ -146,9 +157,13 @@ public class EcranPrincipal extends BorderPane {
 
         // LES 4 VALEURS
         detailSite = new Label();
+        detailSite.getStyleClass().add("valeur");
         detailIdentifiant = new Label();
+        detailIdentifiant.getStyleClass().add("valeur");
         detailMotDePasse = new Label();
+        detailMotDePasse.getStyleClass().addAll("valeur", "masque");
         detailCategorie = new Label();
+        detailCategorie.getStyleClass().add("valeur");
 
         // LES 3 BOUTONS
         Button boutonCopier = new Button("Copier le mot de passe");
@@ -165,7 +180,7 @@ public class EcranPrincipal extends BorderPane {
         
 
         Button boutonSupprimer = new Button("Supprimer");
-        boutonSupprimer.getStyleClass().add("bouton-secondaire");
+        boutonSupprimer.getStyleClass().add("bouton-danger");
         boutonSupprimer.disableProperty().bind(tableEntree.getSelectionModel().selectedItemProperty().isNull());
         
 
