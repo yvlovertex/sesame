@@ -1,8 +1,13 @@
 package fr.sesame;
 
+import java.util.Optional;
+
+import javafx.animation.PauseTransition;
 import javafx.geometry.Insets;
 import javafx.geometry.Pos;
+import javafx.scene.control.Alert;
 import javafx.scene.control.Button;
+import javafx.scene.control.ButtonType;
 import javafx.scene.control.Label;
 import javafx.scene.control.SplitPane;
 import javafx.scene.control.TableColumn;
@@ -19,6 +24,8 @@ import javafx.scene.layout.VBox;
 import javafx.scene.shape.SVGPath;
 import javafx.scene.control.cell.PropertyValueFactory;
 import javafx.scene.input.Clipboard;
+import javafx.animation.PauseTransition;
+import javafx.util.Duration;
 
 
 /**
@@ -33,6 +40,9 @@ public class EcranPrincipal extends BorderPane {
     private Label detailMotDePasse;
     private Label detailCategorie;
     private VBox panneauDetail;
+
+    private PauseTransition minuteurPressePapiers;
+    private String dernierMotDePassseCopie;
 
     public EcranPrincipal() {
         // POUR LE TOP
@@ -143,14 +153,24 @@ public class EcranPrincipal extends BorderPane {
         // LES 3 BOUTONS
         Button boutonCopier = new Button("Copier le mot de passe");
         boutonCopier.getStyleClass().add("bouton-principal");
+        boutonCopier.disableProperty().bind(tableEntree.getSelectionModel().selectedItemProperty().isNull());
+        
+
+        minuteurPressePapiers = new PauseTransition(Duration.seconds(15));
+        minuteurPressePapiers.setOnFinished(e -> effacerPressePapiers());
 
         Button boutonModifier = new Button("Modifier");
         boutonModifier.getStyleClass().add("bouton-secondaire");
+        boutonModifier.setDisable(true);
+        
 
         Button boutonSupprimer = new Button("Supprimer");
         boutonSupprimer.getStyleClass().add("bouton-secondaire");
+        boutonSupprimer.disableProperty().bind(tableEntree.getSelectionModel().selectedItemProperty().isNull());
+        
 
         boutonCopier.setOnAction(e -> copierMotDePasse());
+        boutonSupprimer.setOnAction(e -> supprimerEntree());
 
         HBox ligne = new HBox(boutonModifier, boutonSupprimer);
         ligne.setSpacing(8);
@@ -225,7 +245,35 @@ public class EcranPrincipal extends BorderPane {
 
         clipboard.putString(myEntree.getMotDePasse());
         clipboardSystem.setContent(clipboard);
+
+        dernierMotDePassseCopie = myEntree.getMotDePasse();
+        minuteurPressePapiers.playFromStart();
     }
     
+    private void effacerPressePapiers() {
+        Clipboard clipboardSystem = Clipboard.getSystemClipboard();
 
+        String mdp = clipboardSystem.getString();
+
+        if (dernierMotDePassseCopie != null && dernierMotDePassseCopie.equals(mdp)) {
+            clipboardSystem.clear();
+        }
+        dernierMotDePassseCopie = null;
+    }
+
+
+    private void supprimerEntree() {
+        Entree myEntree = tableEntree.getSelectionModel().getSelectedItem();
+        if (myEntree == null) {
+            return;
+        }
+        Alert alerteEntreeConf = new Alert(Alert.AlertType.CONFIRMATION);
+        alerteEntreeConf.setTitle("Supprimer une entrée");
+        alerteEntreeConf.setHeaderText("Supprimer " + myEntree.getSite() + " ?");
+        alerteEntreeConf.setContentText("L'opération est définitive");
+        Optional<ButtonType> reponse = alerteEntreeConf.showAndWait();
+        if (reponse.isPresent() && reponse.get() == ButtonType.OK) {
+            tableEntree.getItems().remove(myEntree);
+        }
+    }
 }
