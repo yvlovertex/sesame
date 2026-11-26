@@ -1,18 +1,17 @@
 package fr.sesame;
 
 import javax.crypto.Cipher;
-import javax.crypto.KDF;
 import javax.crypto.SecretKey;
 import javax.crypto.SecretKeyFactory;
 import javax.crypto.spec.GCMParameterSpec;
 import javax.crypto.spec.PBEKeySpec;
 import javax.crypto.spec.SecretKeySpec;
 import java.nio.ByteBuffer;
-import java.nio.charset.Charset;
 import java.nio.charset.StandardCharsets;
 import java.security.NoSuchAlgorithmException;
 import java.security.SecureRandom;
 import java.security.spec.InvalidKeySpecException;
+import java.util.Arrays;
 import java.util.Base64;
 
 
@@ -30,9 +29,6 @@ public class Crypto {
     private static final int ITERATIONS = 600_000;
     private static final int SALT_LENGTH_BYTE = 16;
 
-    // Pour generateSalt(), qui est statique : pas d'instance disponible
-    private static final SecureRandom SALT_RANDOM = new SecureRandom();
-
     // --- Champs d'instance ---
     private final SecretKey key;
     private final SecureRandom random;
@@ -47,19 +43,22 @@ public class Crypto {
 
     public static byte[] generateSalt() {
         byte[] sel = new byte[SALT_LENGTH_BYTE];
-        SALT_RANDOM.nextBytes(sel);
+        new SecureRandom().nextBytes(sel);
         return sel;
     }
 
     private static SecretKey derivKey(char[] mdp, byte[] sel)
             throws NoSuchAlgorithmException, InvalidKeySpecException {
-        PBEKeySpec spec = new PBEKeySpec(mdp, sel, ITERATIONS, KEY_SIZE);    
-        SecretKeyFactory factory = SecretKeyFactory.getInstance(KDF_ALGORITHM);
-        SecretKey key = factory.generateSecret(spec);       // ca peut etre un peu lent vu qu'il y a 600000 itérations a faire, et c'est elle qui lève l'xeption InvalidKeySpecException
-        byte[] key_brute = key.getEncoded();        // pour avoir la convertion en byte 
-        SecretKey k = new SecretKeySpec(key_brute, KEY_ALGORITHM);
-        spec.clearPassword(); // écrase le mdp que la spec a recopier en interne
-        return k;
+        PBEKeySpec spec = new PBEKeySpec(mdp, sel, ITERATIONS, KEY_SIZE);
+        try {
+            SecretKeyFactory factory = SecretKeyFactory.getInstance(KDF_ALGORITHM);
+            SecretKey key = factory.generateSecret(spec);   // ca peut etre un peu lent vu qu'il y a 600000 itérations a faire, et c'est elle qui lève l'exeption InvalidKeySpecException
+            byte[] key_brute = key.getEncoded();            // pour avoir la convertion en byte
+            SecretKey k = new SecretKeySpec(key_brute, KEY_ALGORITHM);
+            return k;
+        } finally {
+            spec.clearPassword(); // écrase le mdp que la spec a recopier en interne
+        }
     }
 
 
@@ -80,7 +79,22 @@ public class Crypto {
     }
 
 
-    public String decrypt(String encryptedBase64) throws Exception {
+        public String decrypt(String encryptedBase64) throws Exception {
+        byte[] tout = Base64.getDecoder().decode(encryptedBase64);
 
+        if (tout.length < IV_LENGTH_BYTE + TAG_LENGTH_BIT / 8) {
+            throw new IllegalArgumentException("Donnée chiffrée invalide ou tronquée");
+        }
+
+        byte[] iv = Arrays.copyOfRange(tout, 0, IV_LENGTH_BYTE);
+        byte[] chiffre = Arrays.copyOfRange(tout, IV_LENGTH_BYTE, tout.length);
+
+        GCMParameterSpec parametre = new GCMParameterSpec(TAG_LENGTH_BIT, iv);
+        Cipher ci = Cipher.getInstance(ALGORITHM);
+        ci.init(Cipher.DECRYPT_MODE, this.key, parametre);
+
+        byte[] clairBytes = ci.doFinal(chiffre);
+
+        return new String(clairBytes, StandardCharsets.UTF_8);
     }
 }
