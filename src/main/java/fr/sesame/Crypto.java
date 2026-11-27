@@ -34,7 +34,7 @@ public class Crypto {
     private final SecureRandom random;
 
 
-    public Crypto(char[] mdp, byte[] sel)
+    public Crypto(String mdp, byte[] sel)
             throws NoSuchAlgorithmException, InvalidKeySpecException {
         this.key = derivKey(mdp, sel);
         this.random = new SecureRandom();
@@ -47,9 +47,9 @@ public class Crypto {
         return sel;
     }
 
-    private static SecretKey derivKey(char[] mdp, byte[] sel)
+    private static SecretKey derivKey(String mdp, byte[] sel)
             throws NoSuchAlgorithmException, InvalidKeySpecException {
-        PBEKeySpec spec = new PBEKeySpec(mdp, sel, ITERATIONS, KEY_SIZE);
+        PBEKeySpec spec = new PBEKeySpec(mdp.toCharArray(), sel, ITERATIONS, KEY_SIZE);
         try {
             SecretKeyFactory factory = SecretKeyFactory.getInstance(KDF_ALGORITHM);
             SecretKey key = factory.generateSecret(spec);   // ca peut etre un peu lent vu qu'il y a 600000 itérations a faire, et c'est elle qui lève l'exeption InvalidKeySpecException
