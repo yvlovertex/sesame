@@ -1,4 +1,4 @@
-package fr.sesame.caracteres;
+package fr.sesame.generateur.caracteres;
 
 public interface JeuDeCaracteres {
     String caracteres();

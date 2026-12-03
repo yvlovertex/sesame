@@ -1,7 +1,8 @@
-package fr.sesame;
+package fr.sesame.ihm;
 
 import java.util.Optional;
 
+import fr.sesame.model.Entree;
 import javafx.animation.PauseTransition;
 import javafx.geometry.Insets;
 import javafx.geometry.Pos;

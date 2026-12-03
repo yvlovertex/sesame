@@ -1,9 +1,9 @@
-package fr.sesame;
+package fr.sesame.generateur;
 
 import java.security.SecureRandom;
 import java.util.List;
 
-import fr.sesame.caracteres.JeuDeCaracteres;
+import fr.sesame.generateur.caracteres.JeuDeCaracteres;
 
 /**
  * Génère des mots de passe aléatoires à partir d'un ensemble de

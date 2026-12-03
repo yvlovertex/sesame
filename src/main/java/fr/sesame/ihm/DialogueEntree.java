@@ -1,13 +1,15 @@
-package fr.sesame;
+package fr.sesame.ihm;
 
 import java.util.ArrayList;
 import java.util.List;
 
-import fr.sesame.caracteres.Chiffres;
-import fr.sesame.caracteres.JeuDeCaracteres;
-import fr.sesame.caracteres.Majuscules;
-import fr.sesame.caracteres.Minuscules;
-import fr.sesame.caracteres.Symboles;
+import fr.sesame.generateur.Generateur;
+import fr.sesame.generateur.caracteres.Chiffres;
+import fr.sesame.generateur.caracteres.JeuDeCaracteres;
+import fr.sesame.generateur.caracteres.Majuscules;
+import fr.sesame.generateur.caracteres.Minuscules;
+import fr.sesame.generateur.caracteres.Symboles;
+import fr.sesame.model.Entree;
 import javafx.geometry.Insets;
 import javafx.geometry.Pos;
 import javafx.scene.control.Button;

@@ -1,8 +1,8 @@
-package fr.sesame;
+package fr.sesame.securite;
 
-import fr.sesame.Crypto;
+import fr.sesame.securite.Crypto;
 
-public class test {
+public class CryptoTest {
     public static void main(String[] args) {
 
         try {

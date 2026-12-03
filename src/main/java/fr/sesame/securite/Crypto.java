@@ -1,4 +1,4 @@
-package fr.sesame;
+package fr.sesame.securite;
 
 import javax.crypto.Cipher;
 import javax.crypto.SecretKey;

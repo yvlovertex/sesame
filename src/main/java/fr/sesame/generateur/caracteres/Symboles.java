@@ -1,4 +1,4 @@
-package fr.sesame.caracteres;
+package fr.sesame.generateur.caracteres;
 
 public class Symboles implements JeuDeCaracteres {
     @Override public String caracteres() {

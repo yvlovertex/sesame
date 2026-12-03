@@ -1,5 +1,6 @@
 package fr.sesame;
 
+import fr.sesame.ihm.EcranConnexion;
 import javafx.application.Application;
 import javafx.scene.Scene;
 import javafx.stage.Stage;

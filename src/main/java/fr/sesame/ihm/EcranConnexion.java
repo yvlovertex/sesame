@@ -1,4 +1,4 @@
-package fr.sesame;
+package fr.sesame.ihm;
 
 import javafx.application.Platform;
 import javafx.geometry.Insets;
