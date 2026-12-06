@@ -11,6 +11,15 @@ public class Entree {
         this.id = p_id;
     }
 
+    public Entree(String p_site, String p_identifiant, String p_motDePasse, String p_categorie) {       
+        this.site = p_site;
+        this.identifiant = p_identifiant;
+        this.motDePasse = p_motDePasse;
+        this.categorie = p_categorie;
+    }
+
+
+
     public String getSite() {
         return this.site;
     }
@@ -30,4 +39,7 @@ public class Entree {
         return this.id;
     }
 
+    public boolean estEnregistree() {
+        return (this.id != -1);
+    }
 }
