@@ -30,7 +30,8 @@ import javafx.scene.layout.Region;
 import javafx.scene.layout.VBox;
 
 /**
- * Boîte de dialogue de saisie d'une entrée du coffre.
+ * Boîte de dialogue de saisie d'une entrée du coffre, pour en créer
+ * une nouvelle ou pour modifier une entrée existante.
  * Elle produit une {@link Entree} quand l'utilisateur valide,
  * et {@code null} quand il annule.
  *
@@ -106,12 +107,32 @@ public class DialogueEntree extends Dialog<Entree> {
     /** Le générateur, partagé par tous les tirages du dialogue. */
     private Generateur generateur;
 
+    /** Identifiant technique conservé lors d'une modification. */
+    private final int idEntree;
+
     /**
      * Construit le dialogue de création d'une nouvelle entrée.
      */
     public DialogueEntree() {
-        setTitle("Nouvelle entrée");
-        setHeaderText("Ajouter une entrée au coffre");
+        this(null);
+    }
+
+    /**
+     * Construit le dialogue de modification d'une entrée existante :
+     * les champs sont préremplis avec ses valeurs.
+     *
+     * @param aModifier l'entrée à modifier, ou {@code null} pour en créer une nouvelle
+     */
+    public DialogueEntree(Entree aModifier) {
+        if (aModifier == null) {
+            setTitle("Nouvelle entrée");
+            setHeaderText("Ajouter une entrée au coffre");
+            idEntree = Entree.ID_NON_ENREGISTRE;
+        } else {
+            setTitle("Modifier l'entrée");
+            setHeaderText("Modifier " + aModifier.getSite());
+            idEntree = aModifier.getId();
+        }
 
         generateur = new Generateur();
         longueur = 20;
@@ -190,17 +211,22 @@ public class DialogueEntree extends Dialog<Entree> {
         getDialogPane().getStylesheets()
                 .add(getClass().getResource("/fr/sesame/css/style.css").toExternalForm());
 
-        // 7.6 : interdit de valider tant que le nom est vide
+        // Interdit de valider tant que le nom est vide
         getDialogPane().lookupButton(ENREGISTRER)
                 .disableProperty()
                 .bind(champNom.textProperty().isEmpty());
 
-        // 7.4 : explique au dialogue comment fabriquer une Entree
+        if (aModifier != null) {
+            preremplir(aModifier);
+        }
+
+        // Explique au dialogue comment fabriquer une Entree à partir des champs
         setResultConverter(bouton -> {
             if (bouton != ENREGISTRER) {
                 return null;
             }
-            return new Entree(champNom.getText(),
+            return new Entree(idEntree,
+                              champNom.getText(),
                               champIdentifiant.getText(),
                               champMotDePasse.getText(),
                               champCategorie.getValue(),
@@ -208,6 +234,25 @@ public class DialogueEntree extends Dialog<Entree> {
         });
 
         mettreAJourJauge();
+    }
+
+    /**
+     * Recopie les valeurs d'une entrée existante dans les champs.
+     *
+     * @param entree l'entrée à modifier
+     */
+    private void preremplir(Entree entree) {
+        champNom.setText(entree.getSite());
+        champIdentifiant.setText(entree.getIdentifiant());
+        champMotDePasse.setText(entree.getMotDePasse());
+
+        // Une catégorie inconnue de la liste y est ajoutée pour ne pas la perdre
+        if (!champCategorie.getItems().contains(entree.getCategorie())) {
+            champCategorie.getItems().add(entree.getCategorie());
+        }
+        champCategorie.setValue(entree.getCategorie());
+
+        champExpiration.setValue(entree.getDateExpiration());
     }
 
     /**

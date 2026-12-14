@@ -16,6 +16,7 @@ import javafx.scene.control.Label;
 import javafx.scene.control.SplitPane;
 import javafx.scene.control.TableCell;
 import javafx.scene.control.TableColumn;
+import javafx.scene.control.TableRow;
 import javafx.scene.control.TableView;
 import javafx.scene.control.cell.PropertyValueFactory;
 import javafx.scene.input.Clipboard;
@@ -241,7 +242,7 @@ public class EcranPrincipal extends BorderPane {
 
         Button boutonModifier = new Button("Modifier");
         boutonModifier.getStyleClass().add("bouton-secondaire");
-        boutonModifier.setDisable(true);
+        boutonModifier.disableProperty().bind(tableEntrees.getSelectionModel().selectedItemProperty().isNull());
         
 
         Button boutonSupprimer = new Button("Supprimer");
@@ -251,6 +252,7 @@ public class EcranPrincipal extends BorderPane {
 
         boutonNouvelle.setOnAction(e -> nouvelleEntree());
         boutonCopier.setOnAction(e -> copierMotDePasse());
+        boutonModifier.setOnAction(e -> modifierEntree());
         boutonSupprimer.setOnAction(e -> supprimerEntree());
         boutonVerrouiller.setOnAction(e -> verrouiller());
 
@@ -276,6 +278,17 @@ public class EcranPrincipal extends BorderPane {
         panneauDetail.getStyleClass().add("panneau-detail");
 
         tableEntrees.getSelectionModel().selectedItemProperty().addListener((obs, ancien, nouveau) -> afficherDetail(nouveau));
+
+        // Un double-clic sur une ligne ouvre la modification
+        tableEntrees.setRowFactory(table -> {
+            TableRow<Entree> ligne = new TableRow<>();
+            ligne.setOnMouseClicked(e -> {
+                if (e.getClickCount() == 2 && !ligne.isEmpty()) {
+                    modifierEntree();
+                }
+            });
+            return ligne;
+        });
 
         //LE SPLITPANE
         SplitPane separateur = new SplitPane();
@@ -331,6 +344,24 @@ public class EcranPrincipal extends BorderPane {
         resultat.ifPresent(entree -> {
             tableEntrees.getItems().add(entree);
             tableEntrees.getSelectionModel().select(entree);
+        });
+    }
+
+    /**
+     * Ouvre le dialogue de modification de l'entrée sélectionnée
+     * et remplace l'entrée dans la table si l'utilisateur valide.
+     */
+    private void modifierEntree() {
+        Entree entreeSelectionnee = tableEntrees.getSelectionModel().getSelectedItem();
+        if (entreeSelectionnee == null) {
+            return;
+        }
+        DialogueEntree dialogue = new DialogueEntree(entreeSelectionnee);
+        Optional<Entree> resultat = dialogue.showAndWait();
+        resultat.ifPresent(entreeModifiee -> {
+            int position = tableEntrees.getItems().indexOf(entreeSelectionnee);
+            tableEntrees.getItems().set(position, entreeModifiee);
+            tableEntrees.getSelectionModel().select(entreeModifiee);
         });
     }
 
