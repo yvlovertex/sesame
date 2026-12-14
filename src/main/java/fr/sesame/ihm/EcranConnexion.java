@@ -6,12 +6,9 @@ import javafx.geometry.Pos;
 import javafx.scene.control.Alert;
 import javafx.scene.control.Alert.AlertType;
 import javafx.scene.control.Button;
-import javafx.scene.control.Hyperlink;
 import javafx.scene.control.Label;
 import javafx.scene.control.PasswordField;
 import javafx.scene.layout.BorderPane;
-import javafx.scene.layout.HBox;
-import javafx.scene.layout.Priority;
 import javafx.scene.layout.Region;
 import javafx.scene.layout.StackPane;
 import javafx.scene.layout.VBox;
@@ -35,10 +32,16 @@ public class EcranConnexion extends BorderPane {
     /** Bouton qui lance la vérification du mot de passe. */
     private Button boutonDeverrouiller;
 
+    /** Nombre d'essais accordés avant de fermer l'application. */
     private static final int ESSAIS_MAX = 3;
 
+    /**
+     * Mot de passe maître provisoire, en attendant que la vérification
+     * passe par le fichier chiffré du coffre.
+     */
     private static final String MDP_TEMP = "test";
 
+    /** Nombre d'essais encore permis. */
     private int essaisRestants;
 
     /**
@@ -83,23 +86,10 @@ public class EcranConnexion extends BorderPane {
         boutonDeverrouiller.setPrefHeight(40);
         boutonDeverrouiller.getStyleClass().add("bouton-principal");
 
-        // Ligne des liens : un lien à gauche, un à droite
-        Hyperlink lienOuvrirFichier = new Hyperlink("Ouvrir un autre fichier");
-        lienOuvrirFichier.getStyleClass().add("lien");
-
-        Region espace = new Region();
-        HBox.setHgrow(espace, Priority.ALWAYS);
-
-        Hyperlink lienCreerCoffre = new Hyperlink("Créer un coffre");
-        lienCreerCoffre.getStyleClass().add("lien");
-
-        HBox ligneLiens = new HBox();
-        ligneLiens.getChildren().addAll(lienOuvrirFichier, espace, lienCreerCoffre);
-
         // Colonne centrale
         VBox colonne = new VBox();
         colonne.getChildren().addAll(fondIcone, titre, nomFichier, libelleMotDePasse,
-                champMotDePasse, messageErreur, boutonDeverrouiller, ligneLiens);
+                champMotDePasse, messageErreur, boutonDeverrouiller);
         colonne.setSpacing(8);
         colonne.setMaxWidth(340);
         colonne.setMaxHeight(Region.USE_PREF_SIZE);
@@ -107,7 +97,6 @@ public class EcranConnexion extends BorderPane {
         VBox.setMargin(fondIcone, new Insets(0, 0, 10, 0));
         VBox.setMargin(libelleMotDePasse, new Insets(12, 0, 0, 0));
         VBox.setMargin(boutonDeverrouiller, new Insets(8, 0, 0, 0));
-        VBox.setMargin(ligneLiens, new Insets(4, 0, 0, 0));
 
         // Pied de page
         Label mentionSecurite = new Label("Chiffrement AES-256-GCM, clé dérivée par PBKDF2");
@@ -126,43 +115,53 @@ public class EcranConnexion extends BorderPane {
         champMotDePasse.textProperty().addListener((observable, ancien, nouveau) -> effacerErreur());
     }
 
+    /**
+     * Vérifie le mot de passe saisi. S'il est juste, affiche l'écran principal ;
+     * sinon décompte un essai, et ferme l'application quand il n'en reste plus.
+     */
     private void verifierMotDePasse() {
-        String champ = champMotDePasse.getText();
-
-        if (champ.isEmpty()) {
+        String saisie = champMotDePasse.getText();
+        if (saisie.isEmpty()) {
             return;
-        } if (champ.equals(MDP_TEMP)) {
-            Alert alerteInfo = new Alert(AlertType .INFORMATION);
-            alerteInfo.setTitle("alerte mdp pareil que temp");
-            alerteInfo.setHeaderText("le texte header");
-            alerteInfo.setContentText("texte du content");
-            alerteInfo.showAndWait();
+        }
 
+        if (saisie.equals(MDP_TEMP)) {
             getScene().setRoot(new EcranPrincipal());
             return;
-        } else {
-            essaisRestants --;
-            if (essaisRestants == 0) {
-                Alert alertePlusEssais = new Alert(AlertType .ERROR);
-                alertePlusEssais.setTitle("plus d'essais de dispo");
-                alertePlusEssais.setHeaderText("c ciao");
-                alertePlusEssais.setContentText("texte du content");
-                alertePlusEssais.showAndWait();
-
-                Platform.exit();
-                return;
-            }
-            // il reste des essais
-            champMotDePasse.clear();
-
-            String unS = (essaisRestants > 1) ? "s" : "";
-
-            String message = "Mot de passe incorrect. " + essaisRestants
-                    + " essai" + unS + " restant" + unS + ".";
-            afficherErreur(message);
         }
+
+        essaisRestants--;
+        if (essaisRestants == 0) {
+            fermerApresTropDEssais();
+            return;
+        }
+
+        champMotDePasse.clear();
+        String pluriel = (essaisRestants > 1) ? "s" : "";
+        afficherErreur("Mot de passe incorrect. " + essaisRestants
+                + " essai" + pluriel + " restant" + pluriel + ".");
     }
 
+    /**
+     * Prévient l'utilisateur que le nombre d'essais est épuisé, puis ferme l'application.
+     */
+    private void fermerApresTropDEssais() {
+        Alert alerte = new Alert(AlertType.ERROR);
+        alerte.setTitle("Sésame");
+        alerte.setHeaderText("Trop de tentatives");
+        alerte.setContentText("Le mot de passe maître est incorrect " + ESSAIS_MAX
+                + " fois de suite. Sésame va se fermer.");
+        alerte.getDialogPane().getStylesheets()
+                .add(getClass().getResource("/fr/sesame/css/style.css").toExternalForm());
+        alerte.showAndWait();
+        Platform.exit();
+    }
+
+    /**
+     * Affiche un message d'erreur sous le champ et le borde de rouge.
+     *
+     * @param message le texte à afficher
+     */
     private void afficherErreur(String message) {
         messageErreur.setText(message);
         messageErreur.setVisible(true);
@@ -172,6 +171,9 @@ public class EcranConnexion extends BorderPane {
         }
     }
 
+    /**
+     * Cache le message d'erreur et rend au champ son aspect normal.
+     */
     private void effacerErreur() {
         messageErreur.setVisible(false);
         messageErreur.setManaged(false);

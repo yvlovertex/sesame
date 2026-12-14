@@ -378,7 +378,9 @@ public class EcranPrincipal extends BorderPane {
         Alert confirmation = new Alert(Alert.AlertType.CONFIRMATION);
         confirmation.setTitle("Supprimer une entrée");
         confirmation.setHeaderText("Supprimer " + entreeSelectionnee.getSite() + " ?");
-        confirmation.setContentText("L'opération est définitive");
+        confirmation.setContentText("L'entrée et son mot de passe seront retirés du coffre.");
+        confirmation.getDialogPane().getStylesheets()
+                .add(getClass().getResource("/fr/sesame/css/style.css").toExternalForm());
         Optional<ButtonType> reponse = confirmation.showAndWait();
         if (reponse.isPresent() && reponse.get() == ButtonType.OK) {
             tableEntrees.getItems().remove(entreeSelectionnee);
