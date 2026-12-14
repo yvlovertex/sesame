@@ -164,7 +164,7 @@ public class DialogueEntree extends Dialog<Entree> {
         getDialogPane().setContent(grille);
         getDialogPane().getButtonTypes().addAll(ANNULER, ENREGISTRER);
         getDialogPane().getStylesheets()
-                .add(getClass().getResource("css/style.css").toExternalForm());
+                .add(getClass().getResource("/fr/sesame/css/style.css").toExternalForm());
 
         // 7.6 : interdit de valider tant que le nom est vide
         getDialogPane().lookupButton(ENREGISTRER)
