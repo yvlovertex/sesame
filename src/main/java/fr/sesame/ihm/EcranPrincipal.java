@@ -1,5 +1,6 @@
 package fr.sesame.ihm;
 
+import java.time.LocalDate;
 import java.util.Optional;
 
 import fr.sesame.model.Entree;
@@ -144,9 +145,9 @@ public class EcranPrincipal extends BorderPane {
         tableEntrees.setColumnResizePolicy(TableView.CONSTRAINED_RESIZE_POLICY_FLEX_LAST_COLUMN);
 
         // Entrées de démonstration, le temps que la partie données soit prête
-        tableEntrees.getItems().add(new Entree("github.com", "julyan", "motdepasse", "Web"));
-        tableEntrees.getItems().add(new Entree("ametice.univ-amu.fr", "jklein", "motdepasse", "École"));
-        tableEntrees.getItems().add(new Entree("leboncoin.fr", "yvlovertex", "motdepasse", "Important"));
+        tableEntrees.getItems().add(new Entree("github.com", "julyan", "motdepasse", "Web", LocalDate.now().plusMonths(8)));
+        tableEntrees.getItems().add(new Entree("ametice.univ-amu.fr", "jklein", "motdepasse", "École", LocalDate.now().plusDays(10)));
+        tableEntrees.getItems().add(new Entree("leboncoin.fr", "yvlovertex", "motdepasse", "Important", LocalDate.now().minusDays(3)));
 
         VBox.setVgrow(tableEntrees, Priority.ALWAYS);
 

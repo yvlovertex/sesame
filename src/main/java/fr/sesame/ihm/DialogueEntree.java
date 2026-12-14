@@ -1,5 +1,6 @@
 package fr.sesame.ihm;
 
+import java.time.LocalDate;
 import java.util.ArrayList;
 import java.util.List;
 
@@ -17,6 +18,7 @@ import javafx.scene.control.ButtonBar;
 import javafx.scene.control.ButtonType;
 import javafx.scene.control.CheckBox;
 import javafx.scene.control.ComboBox;
+import javafx.scene.control.DatePicker;
 import javafx.scene.control.Dialog;
 import javafx.scene.control.Label;
 import javafx.scene.control.TextField;
@@ -56,6 +58,9 @@ public class DialogueEntree extends Dialog<Entree> {
     /** Nombre de segments de la jauge de robustesse. */
     private static final int NB_SEGMENTS = 4;
 
+    /** Durée de validité proposée par défaut pour un nouveau mot de passe, en mois. */
+    private static final int VALIDITE_PAR_DEFAUT_MOIS = 12;
+
     /** Nom du site ou du service. */
     private TextField champNom;
 
@@ -67,6 +72,9 @@ public class DialogueEntree extends Dialog<Entree> {
 
     /** Catégorie de l'entrée. */
     private ComboBox<String> champCategorie;
+
+    /** Date d'expiration du mot de passe (vide : n'expire pas). */
+    private DatePicker champExpiration;
 
     /** Longueur demandée pour le mot de passe généré. */
     private int longueur;
@@ -133,6 +141,18 @@ public class DialogueEntree extends Dialog<Entree> {
         champCategorie.setValue("Web");
         champCategorie.setMaxWidth(Double.MAX_VALUE);
 
+        champExpiration = new DatePicker(LocalDate.now().plusMonths(VALIDITE_PAR_DEFAUT_MOIS));
+        champExpiration.setPromptText("jamais");
+        champExpiration.setMaxWidth(Double.MAX_VALUE);
+
+        Button boutonSansExpiration = new Button("Jamais");
+        boutonSansExpiration.getStyleClass().add("bouton-secondaire");
+        boutonSansExpiration.setOnAction(e -> champExpiration.setValue(null));
+
+        HBox ligneExpiration = new HBox(champExpiration, boutonSansExpiration);
+        ligneExpiration.setSpacing(8);
+        HBox.setHgrow(champExpiration, Priority.ALWAYS);
+
         Label libelleNom = new Label("Nom");
         libelleNom.getStyleClass().add("libelle");
         Label libelleIdentifiant = new Label("Identifiant");
@@ -141,6 +161,8 @@ public class DialogueEntree extends Dialog<Entree> {
         libelleMotDePasse.getStyleClass().add("libelle");
         Label libelleCategorie = new Label("Catégorie");
         libelleCategorie.getStyleClass().add("libelle");
+        Label libelleExpiration = new Label("Expire le");
+        libelleExpiration.getStyleClass().add("libelle");
 
         ColumnConstraints colonneLibelles = new ColumnConstraints();
         ColumnConstraints colonneChamps = new ColumnConstraints();
@@ -160,6 +182,8 @@ public class DialogueEntree extends Dialog<Entree> {
         grille.add(construireOptions(), 0, 4, 2, 1);
         grille.add(libelleCategorie, 0, 5);
         grille.add(champCategorie, 1, 5);
+        grille.add(libelleExpiration, 0, 6);
+        grille.add(ligneExpiration, 1, 6);
 
         getDialogPane().setContent(grille);
         getDialogPane().getButtonTypes().addAll(ANNULER, ENREGISTRER);
@@ -179,7 +203,8 @@ public class DialogueEntree extends Dialog<Entree> {
             return new Entree(champNom.getText(),
                               champIdentifiant.getText(),
                               champMotDePasse.getText(),
-                              champCategorie.getValue());
+                              champCategorie.getValue(),
+                              champExpiration.getValue());
         });
 
         mettreAJourJauge();
