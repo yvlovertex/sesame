@@ -100,7 +100,11 @@ public class EcranPrincipal extends BorderPane {
         Region espaceHaut = new Region();
         HBox.setHgrow(espaceHaut, Priority.ALWAYS);
 
-        HBox enTete = new HBox(10, fondIcone, titre, nomFichier, espaceHaut, boutonNouvelle);
+        Button boutonExpirations = new Button("Expirations");
+        boutonExpirations.getStyleClass().add("bouton-secondaire");
+        boutonExpirations.setOnAction(e -> afficherExpirations());
+
+        HBox enTete = new HBox(10, fondIcone, titre, nomFichier, espaceHaut, boutonExpirations, boutonNouvelle);
         enTete.setAlignment(Pos.CENTER_LEFT);
         enTete.setPrefHeight(56);
         enTete.setPadding(new Insets(0, 16, 0, 16));
@@ -145,13 +149,16 @@ public class EcranPrincipal extends BorderPane {
         colonneMotDePasse.setCellValueFactory(new PropertyValueFactory<>("motDePasse"));
         colonneMotDePasse.setSortable(false);
         colonneMotDePasse.setCellFactory(colonne -> new TableCell<>() {
+            {
+                getStyleClass().add("masque");
+            }
+
             @Override
             protected void updateItem(String motDePasse, boolean vide) {
                 super.updateItem(motDePasse, vide);
                 setText(vide || motDePasse == null ? null : MASQUE);
             }
         });
-        colonneMotDePasse.getStyleClass().add("masque");
 
         TableColumn<Entree, String> colonneCategorie = new TableColumn<>("Catégorie");
         colonneCategorie.setCellValueFactory(new PropertyValueFactory<>("categorie"));
@@ -325,6 +332,14 @@ public class EcranPrincipal extends BorderPane {
             tableEntrees.getItems().add(entree);
             tableEntrees.getSelectionModel().select(entree);
         });
+    }
+
+    /**
+     * Ouvre le dialogue qui liste les mots de passe expirant avant une période donnée.
+     */
+    private void afficherExpirations() {
+        DialogueExpirations dialogue = new DialogueExpirations(tableEntrees.getItems());
+        dialogue.showAndWait();
     }
 
     private void copierMotDePasse() {

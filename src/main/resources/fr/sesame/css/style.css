@@ -700,6 +700,14 @@
     -fx-text-fill: white;
 }
 
+/* Bouton de période choisi dans un dialogue : plus précis que .dialog-pane .button */
+.dialog-pane .button.bouton-choix.choisi,
+.dialog-pane .button.bouton-choix.choisi:hover {
+    -fx-background-color: -couleur-principale;
+    -fx-border-color: -couleur-principale;
+    -fx-text-fill: white;
+}
+
 .dialog-pane .button:default:hover {
     -fx-background-color: -couleur-principale-survol;
 }
