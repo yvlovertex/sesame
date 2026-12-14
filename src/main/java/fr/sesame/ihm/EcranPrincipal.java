@@ -1,10 +1,12 @@
 package fr.sesame.ihm;
 
 import java.time.LocalDate;
+import java.util.Comparator;
 import java.util.Optional;
 
 import fr.sesame.model.Entree;
 import javafx.animation.PauseTransition;
+import javafx.beans.property.ReadOnlyObjectWrapper;
 import javafx.geometry.Insets;
 import javafx.geometry.Pos;
 import javafx.scene.control.Alert;
@@ -12,6 +14,7 @@ import javafx.scene.control.Button;
 import javafx.scene.control.ButtonType;
 import javafx.scene.control.Label;
 import javafx.scene.control.SplitPane;
+import javafx.scene.control.TableCell;
 import javafx.scene.control.TableColumn;
 import javafx.scene.control.TableView;
 import javafx.scene.control.cell.PropertyValueFactory;
@@ -37,6 +40,9 @@ public class EcranPrincipal extends BorderPane {
     /** Durée pendant laquelle un mot de passe copié reste dans le presse-papiers. */
     private static final Duration DELAI_PRESSE_PAPIERS = Duration.seconds(15);
 
+    /** Texte affiché à la place d'un mot de passe. */
+    private static final String MASQUE = "••••••••••";
+
     /** Table des entrées du coffre. */
     private TableView<Entree> tableEntrees;
 
@@ -51,6 +57,9 @@ public class EcranPrincipal extends BorderPane {
 
     /** Valeur « catégorie » du panneau de détail. */
     private Label detailCategorie;
+
+    /** Valeur « expire le » du panneau de détail, colorée si la date approche. */
+    private Label detailExpiration;
 
     /** Panneau de droite qui affiche l'entrée sélectionnée. */
     private VBox panneauDetail;
@@ -131,16 +140,40 @@ public class EcranPrincipal extends BorderPane {
         TableColumn<Entree, String> colonneIdentifiant = new TableColumn<>("Identifiant");
         colonneIdentifiant.setCellValueFactory(new PropertyValueFactory<>("identifiant"));
 
+        // Le mot de passe n'est jamais affiché en clair dans la table
         TableColumn<Entree, String> colonneMotDePasse = new TableColumn<>("Mot de passe");
         colonneMotDePasse.setCellValueFactory(new PropertyValueFactory<>("motDePasse"));
+        colonneMotDePasse.setSortable(false);
+        colonneMotDePasse.setCellFactory(colonne -> new TableCell<>() {
+            @Override
+            protected void updateItem(String motDePasse, boolean vide) {
+                super.updateItem(motDePasse, vide);
+                setText(vide || motDePasse == null ? null : MASQUE);
+            }
+        });
+        colonneMotDePasse.getStyleClass().add("masque");
 
         TableColumn<Entree, String> colonneCategorie = new TableColumn<>("Catégorie");
         colonneCategorie.setCellValueFactory(new PropertyValueFactory<>("categorie"));
+
+        // La cellule reçoit l'entrée entière pour pouvoir colorer la date
+        TableColumn<Entree, Entree> colonneExpiration = new TableColumn<>("Expiration");
+        colonneExpiration.setCellValueFactory(donnees -> new ReadOnlyObjectWrapper<>(donnees.getValue()));
+        colonneExpiration.setCellFactory(colonne -> new TableCell<>() {
+            @Override
+            protected void updateItem(Entree entree, boolean vide) {
+                super.updateItem(entree, vide);
+                AffichageExpiration.afficher(this, vide ? null : entree, LocalDate.now());
+            }
+        });
+        colonneExpiration.setComparator(Comparator.comparing(Entree::getDateExpiration,
+                Comparator.nullsLast(Comparator.naturalOrder())));
 
         tableEntrees.getColumns().add(colonneSite);
         tableEntrees.getColumns().add(colonneIdentifiant);
         tableEntrees.getColumns().add(colonneMotDePasse);
         tableEntrees.getColumns().add(colonneCategorie);
+        tableEntrees.getColumns().add(colonneExpiration);
 
         tableEntrees.setColumnResizePolicy(TableView.CONSTRAINED_RESIZE_POLICY_FLEX_LAST_COLUMN);
 
@@ -163,10 +196,10 @@ public class EcranPrincipal extends BorderPane {
 
 
         //PANNEAU DE DETAIL
-        Label titreDetail = new Label("détail");
+        Label titreDetail = new Label("Détail");
         titreDetail.getStyleClass().add("titre-detail");
 
-        // LES 4 LIBELLES
+        // LES LIBELLES
         Label libelleSite = new Label("Site");
         libelleSite.getStyleClass().add("libelle");
         Label libelleIdentifiant = new Label("Identifiant");
@@ -175,8 +208,10 @@ public class EcranPrincipal extends BorderPane {
         libelleMotDePasse.getStyleClass().add("libelle");
         Label libelleCategorie = new Label("Catégorie");
         libelleCategorie.getStyleClass().add("libelle");
+        Label libelleExpiration = new Label("Expire le");
+        libelleExpiration.getStyleClass().add("libelle");
 
-        // LES 4 VALEURS
+        // LES VALEURS
         detailSite = new Label();
         detailSite.getStyleClass().add("valeur");
         detailIdentifiant = new Label();
@@ -185,6 +220,8 @@ public class EcranPrincipal extends BorderPane {
         detailMotDePasse.getStyleClass().addAll("valeur", "masque");
         detailCategorie = new Label();
         detailCategorie.getStyleClass().add("valeur");
+        detailExpiration = new Label();
+        detailExpiration.getStyleClass().add("valeur");
 
         // LES 3 BOUTONS
         Button boutonCopier = new Button("Copier le mot de passe");
@@ -222,6 +259,7 @@ public class EcranPrincipal extends BorderPane {
             libelleIdentifiant, detailIdentifiant,
             libelleMotDePasse, detailMotDePasse,
             libelleCategorie, detailCategorie,
+            libelleExpiration, detailExpiration,
             boutonCopier, ligneBoutons
         );
         panneauDetail.setSpacing(6);
@@ -257,6 +295,11 @@ public class EcranPrincipal extends BorderPane {
     }
 
 
+    /**
+     * Remplit le panneau de détail avec l'entrée sélectionnée.
+     *
+     * @param entree l'entrée à afficher, ou {@code null} pour vider le panneau
+     */
     private void afficherDetail(Entree entree) {
         if (entree == null) {
             detailSite.setText("");
@@ -266,10 +309,10 @@ public class EcranPrincipal extends BorderPane {
         } else {
             detailSite.setText(entree.getSite());
             detailIdentifiant.setText(entree.getIdentifiant());
-            detailMotDePasse.setText("**********");
+            detailMotDePasse.setText(MASQUE);
             detailCategorie.setText(entree.getCategorie());
         }
-        
+        AffichageExpiration.afficher(detailExpiration, entree, LocalDate.now());
     }
 
     /**

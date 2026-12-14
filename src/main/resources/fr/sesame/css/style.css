@@ -493,6 +493,16 @@
     -fx-font-size: 15px;
 }
 
+/* Dates d'expiration dans la table : plus précis que .table-cell,
+   sinon la couleur du texte par défaut l'emporte */
+.table-cell.expire {
+    -fx-text-fill: -couleur-danger;
+}
+
+.table-cell.bientot {
+    -fx-text-fill: -couleur-attention;
+}
+
 /* Texte affiché quand la table est vide */
 .table-view .placeholder .label {
     -fx-text-fill: -couleur-texte-tertiaire;
