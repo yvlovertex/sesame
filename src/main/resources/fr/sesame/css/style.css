@@ -720,3 +720,14 @@
     -fx-border-radius: 10;
     -fx-padding: 16;
 }
+
+/* Nombre d'entrées affiché à droite d'une catégorie de la barre latérale.
+   Placée en fin de fichier pour l'emporter sur .barre-laterale .label */
+.barre-laterale .label.nombre,
+.barre-laterale .label.nombre:hover {
+    -fx-padding: 0;
+    -fx-background-color: transparent;
+    -fx-text-fill: -couleur-texte-tertiaire;
+    -fx-font-size: 13px;
+    -fx-font-weight: normal;
+}

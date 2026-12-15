@@ -2,16 +2,25 @@ package fr.sesame.ihm;
 
 import java.time.LocalDate;
 import java.util.Comparator;
+import java.util.Map;
+import java.util.Objects;
 import java.util.Optional;
 
+import fr.sesame.model.Categories;
 import fr.sesame.model.Entree;
 import javafx.animation.PauseTransition;
 import javafx.beans.property.ReadOnlyObjectWrapper;
+import javafx.collections.FXCollections;
+import javafx.collections.ListChangeListener;
+import javafx.collections.ObservableList;
+import javafx.collections.transformation.FilteredList;
+import javafx.collections.transformation.SortedList;
 import javafx.geometry.Insets;
 import javafx.geometry.Pos;
 import javafx.scene.control.Alert;
 import javafx.scene.control.Button;
 import javafx.scene.control.ButtonType;
+import javafx.scene.control.ContentDisplay;
 import javafx.scene.control.Label;
 import javafx.scene.control.SplitPane;
 import javafx.scene.control.TableCell;
@@ -43,6 +52,24 @@ public class EcranPrincipal extends BorderPane {
 
     /** Texte affiché à la place d'un mot de passe. */
     private static final String MASQUE = "••••••••••";
+
+    /** Classe CSS de la catégorie affichée dans la barre latérale. */
+    private static final String STYLE_ACTIF = "actif";
+
+    /** Toutes les entrées du coffre : c'est cette liste qu'on modifie. */
+    private ObservableList<Entree> entrees;
+
+    /** Les entrées de la catégorie choisie : c'est cette liste que la table affiche. */
+    private FilteredList<Entree> entreesFiltrees;
+
+    /** Catégorie affichée, ou {@code null} pour toutes les entrées. */
+    private String categorieAffichee;
+
+    /** Zone de la barre latérale qui contient la liste des catégories. */
+    private VBox listeCategories;
+
+    /** Titre de la zone centrale : « Toutes les entrées » ou le nom de la catégorie. */
+    private Label titreSection;
 
     /** Table des entrées du coffre. */
     private TableView<Entree> tableEntrees;
@@ -113,11 +140,7 @@ public class EcranPrincipal extends BorderPane {
         setTop(enTete);
 
         // LA BARRE LATERALE
-        Label toutesLesEntrees = new Label("Toutes les entrées");
-        toutesLesEntrees.getStyleClass().add("actif");
-
-        Label categorieWeb = new Label("Web");
-        Label categorieImportant = new Label("Important");
+        listeCategories = new VBox(6);
 
         Region espaceLateral = new Region();
         VBox.setVgrow(espaceLateral, Priority.ALWAYS);
@@ -126,7 +149,7 @@ public class EcranPrincipal extends BorderPane {
         boutonVerrouiller.setMaxWidth(Double.MAX_VALUE);
         boutonVerrouiller.getStyleClass().add("bouton-secondaire");
 
-        VBox barreLaterale = new VBox(toutesLesEntrees, categorieWeb, categorieImportant, espaceLateral, boutonVerrouiller);
+        VBox barreLaterale = new VBox(listeCategories, espaceLateral, boutonVerrouiller);
         barreLaterale.setSpacing(6);
         barreLaterale.setPadding(new Insets(16));
         barreLaterale.setPrefWidth(250);
@@ -136,7 +159,13 @@ public class EcranPrincipal extends BorderPane {
         
 
         //ZONE CENTRALE
-        tableEntrees = new TableView<>();
+        entrees = FXCollections.observableArrayList();
+        entreesFiltrees = new FilteredList<>(entrees);
+
+        // La SortedList garde le tri par clic sur les en-têtes malgré le filtre
+        SortedList<Entree> entreesTriees = new SortedList<>(entreesFiltrees);
+        tableEntrees = new TableView<>(entreesTriees);
+        entreesTriees.comparatorProperty().bind(tableEntrees.comparatorProperty());
 
         // COLONNES
         TableColumn<Entree, String> colonneSite = new TableColumn<>("Site");
@@ -186,15 +215,18 @@ public class EcranPrincipal extends BorderPane {
         tableEntrees.setColumnResizePolicy(TableView.CONSTRAINED_RESIZE_POLICY_FLEX_LAST_COLUMN);
 
         // Entrées de démonstration, le temps que la partie données soit prête
-        tableEntrees.getItems().add(new Entree("github.com", "julyan", "motdepasse", "Web", LocalDate.now().plusMonths(8)));
-        tableEntrees.getItems().add(new Entree("ametice.univ-amu.fr", "jklein", "motdepasse", "École", LocalDate.now().plusDays(10)));
-        tableEntrees.getItems().add(new Entree("leboncoin.fr", "yvlovertex", "motdepasse", "Important", LocalDate.now().minusDays(3)));
+        entrees.add(new Entree("github.com", "julyan", "motdepasse", "Web", LocalDate.now().plusMonths(8)));
+        entrees.add(new Entree("ametice.univ-amu.fr", "jklein", "motdepasse", "École", LocalDate.now().plusDays(10)));
+        entrees.add(new Entree("leboncoin.fr", "yvlovertex", "motdepasse", "Banque", LocalDate.now().minusDays(3)));
+
+        // La barre latérale se redessine à chaque ajout, modification ou suppression
+        entrees.addListener((ListChangeListener<Entree>) changement -> mettreAJourCategories());
 
         VBox.setVgrow(tableEntrees, Priority.ALWAYS);
 
         tableEntrees.setPlaceholder(new Label("Aucune entrée dans ce coffre."));
 
-        Label titreSection = new Label("Toutes les entrées");
+        titreSection = new Label();
         titreSection.getStyleClass().add("titre-section");
 
         VBox zoneCentrale = new VBox(titreSection, tableEntrees);
@@ -312,6 +344,86 @@ public class EcranPrincipal extends BorderPane {
         barreEtat.getStyleClass().add("barre-etat");
 
         setBottom(barreEtat);
+
+        afficherCategorie(null);
+    }
+
+    /**
+     * Redessine la liste des catégories de la barre latérale, avec le
+     * nombre d'entrées de chacune. Si la catégorie affichée n'a plus
+     * d'entrée, revient à « Toutes les entrées ».
+     */
+    private void mettreAJourCategories() {
+        Map<String, Integer> decompte = Categories.compter(entrees);
+        if (categorieAffichee != null && !decompte.containsKey(categorieAffichee)) {
+            afficherCategorie(null);
+            return;
+        }
+
+        listeCategories.getChildren().clear();
+        listeCategories.getChildren().add(nouvelleLigneCategorie("Toutes les entrées", null, entrees.size()));
+
+        Label rubrique = new Label("Catégories");
+        rubrique.getStyleClass().add("titre-rubrique");
+        listeCategories.getChildren().add(rubrique);
+
+        for (Map.Entry<String, Integer> categorie : decompte.entrySet()) {
+            listeCategories.getChildren().add(
+                    nouvelleLigneCategorie(categorie.getKey(), categorie.getKey(), categorie.getValue()));
+        }
+    }
+
+    /**
+     * Crée une ligne cliquable de la barre latérale.
+     *
+     * @param texte     le texte affiché
+     * @param categorie la catégorie à afficher au clic, ou {@code null} pour toutes
+     * @param nombre    le nombre d'entrées, affiché à droite
+     * @return la ligne
+     */
+    private Label nouvelleLigneCategorie(String texte, String categorie, int nombre) {
+        Label nombreEntrees = new Label(String.valueOf(nombre));
+        nombreEntrees.getStyleClass().add("nombre");
+
+        Label ligne = new Label(texte, nombreEntrees);
+        ligne.setContentDisplay(ContentDisplay.RIGHT);
+        ligne.setGraphicTextGap(8);
+        ligne.setMaxWidth(Double.MAX_VALUE);
+        if (Objects.equals(categorie, categorieAffichee)) {
+            ligne.getStyleClass().add(STYLE_ACTIF);
+        }
+        ligne.setOnMouseClicked(e -> afficherCategorie(categorie));
+        return ligne;
+    }
+
+    /**
+     * N'affiche dans la table que les entrées d'une catégorie.
+     *
+     * @param categorie la catégorie, ou {@code null} pour toutes les entrées
+     */
+    private void afficherCategorie(String categorie) {
+        categorieAffichee = categorie;
+        if (categorie == null) {
+            entreesFiltrees.setPredicate(null);
+            titreSection.setText("Toutes les entrées");
+        } else {
+            entreesFiltrees.setPredicate(entree -> categorie.equals(entree.getCategorie()));
+            titreSection.setText(categorie);
+        }
+        mettreAJourCategories();
+    }
+
+    /**
+     * Sélectionne une entrée dans la table, en revenant à « Toutes les entrées »
+     * si elle n'appartient pas à la catégorie affichée.
+     *
+     * @param entree l'entrée à sélectionner
+     */
+    private void selectionner(Entree entree) {
+        if (!entreesFiltrees.contains(entree)) {
+            afficherCategorie(null);
+        }
+        tableEntrees.getSelectionModel().select(entree);
     }
 
 
@@ -342,8 +454,8 @@ public class EcranPrincipal extends BorderPane {
         DialogueEntree dialogue = new DialogueEntree();
         Optional<Entree> resultat = dialogue.showAndWait();
         resultat.ifPresent(entree -> {
-            tableEntrees.getItems().add(entree);
-            tableEntrees.getSelectionModel().select(entree);
+            entrees.add(entree);
+            selectionner(entree);
         });
     }
 
@@ -359,9 +471,9 @@ public class EcranPrincipal extends BorderPane {
         DialogueEntree dialogue = new DialogueEntree(entreeSelectionnee);
         Optional<Entree> resultat = dialogue.showAndWait();
         resultat.ifPresent(entreeModifiee -> {
-            int position = tableEntrees.getItems().indexOf(entreeSelectionnee);
-            tableEntrees.getItems().set(position, entreeModifiee);
-            tableEntrees.getSelectionModel().select(entreeModifiee);
+            int position = entrees.indexOf(entreeSelectionnee);
+            entrees.set(position, entreeModifiee);
+            selectionner(entreeModifiee);
         });
     }
 
@@ -369,7 +481,7 @@ public class EcranPrincipal extends BorderPane {
      * Ouvre le dialogue qui liste les mots de passe expirant avant une période donnée.
      */
     private void afficherExpirations() {
-        DialogueExpirations dialogue = new DialogueExpirations(tableEntrees.getItems());
+        DialogueExpirations dialogue = new DialogueExpirations(entrees);
         dialogue.showAndWait();
     }
 
@@ -414,7 +526,7 @@ public class EcranPrincipal extends BorderPane {
                 .add(getClass().getResource("/fr/sesame/css/style.css").toExternalForm());
         Optional<ButtonType> reponse = confirmation.showAndWait();
         if (reponse.isPresent() && reponse.get() == ButtonType.OK) {
-            tableEntrees.getItems().remove(entreeSelectionnee);
+            entrees.remove(entreeSelectionnee);
         }
     }
 

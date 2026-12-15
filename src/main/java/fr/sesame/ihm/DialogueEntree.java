@@ -10,6 +10,7 @@ import fr.sesame.generateur.caracteres.JeuDeCaracteres;
 import fr.sesame.generateur.caracteres.Majuscules;
 import fr.sesame.generateur.caracteres.Minuscules;
 import fr.sesame.generateur.caracteres.Symboles;
+import fr.sesame.model.Categories;
 import fr.sesame.model.Entree;
 import javafx.geometry.Insets;
 import javafx.geometry.Pos;
@@ -158,8 +159,8 @@ public class DialogueEntree extends Dialog<Entree> {
         HBox.setHgrow(champMotDePasse, Priority.ALWAYS);
 
         champCategorie = new ComboBox<>();
-        champCategorie.getItems().addAll("Web", "Serveurs", "École", "Banque");
-        champCategorie.setValue("Web");
+        champCategorie.getItems().addAll(Categories.PAR_DEFAUT);
+        champCategorie.setValue(Categories.PAR_DEFAUT.get(0));
         champCategorie.setMaxWidth(Double.MAX_VALUE);
 
         champExpiration = new DatePicker(LocalDate.now().plusMonths(VALIDITE_PAR_DEFAUT_MOIS));
