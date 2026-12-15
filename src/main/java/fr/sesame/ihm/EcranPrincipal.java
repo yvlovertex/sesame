@@ -597,6 +597,10 @@ public class EcranPrincipal extends BorderPane {
         dialogue.showAndWait();
     }
 
+    /**
+     * Copie le mot de passe de l'entrée sélectionnée dans le presse-papiers
+     * et lance le minuteur qui l'effacera après {@link #DELAI_PRESSE_PAPIERS}.
+     */
     private void copierMotDePasse() {
         Entree entreeSelectionnee = tableEntrees.getSelectionModel().getSelectedItem();
         if (entreeSelectionnee == null) {
@@ -612,7 +616,11 @@ public class EcranPrincipal extends BorderPane {
         dernierMotDePasseCopie = entreeSelectionnee.getMotDePasse();
         minuteurPressePapiers.playFromStart();
     }
-    
+
+    /**
+     * Vide le presse-papiers, mais seulement s'il contient encore le mot de passe
+     * copié par Sésame : on ne touche pas à ce que l'utilisateur a copié depuis.
+     */
     private void effacerPressePapiers() {
         Clipboard pressePapiers = Clipboard.getSystemClipboard();
 
@@ -624,7 +632,9 @@ public class EcranPrincipal extends BorderPane {
         dernierMotDePasseCopie = null;
     }
 
-
+    /**
+     * Supprime l'entrée sélectionnée, après confirmation de l'utilisateur.
+     */
     private void supprimerEntree() {
         Entree entreeSelectionnee = tableEntrees.getSelectionModel().getSelectedItem();
         if (entreeSelectionnee == null) {

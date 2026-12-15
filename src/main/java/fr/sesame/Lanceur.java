@@ -11,6 +11,12 @@ package fr.sesame;
 public class Lanceur {
 
     /**
+     * Classe de démarrage uniquement : pas d'instance.
+     */
+    private Lanceur() {
+    }
+
+    /**
      * Démarre l'application Sésame.
      *
      * @param args arguments de la ligne de commande

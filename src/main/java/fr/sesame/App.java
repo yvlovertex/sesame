@@ -15,6 +15,12 @@ import javafx.stage.Stage;
 public class App extends Application {
 
     /**
+     * Constructeur appelé par JavaFX au lancement de l'application.
+     */
+    public App() {
+    }
+
+    /**
      * Construit et affiche la fenêtre principale.
      *
      * @param fenetre la fenêtre fournie par JavaFX
