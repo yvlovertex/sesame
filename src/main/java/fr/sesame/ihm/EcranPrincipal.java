@@ -8,7 +8,10 @@ import java.util.Optional;
 
 import fr.sesame.model.Categories;
 import fr.sesame.model.Entree;
+import javafx.animation.Animation;
+import javafx.animation.KeyFrame;
 import javafx.animation.PauseTransition;
+import javafx.animation.Timeline;
 import javafx.beans.property.ReadOnlyObjectWrapper;
 import javafx.beans.value.ChangeListener;
 import javafx.beans.value.ObservableValue;
@@ -32,6 +35,7 @@ import javafx.scene.control.TableView;
 import javafx.scene.control.cell.PropertyValueFactory;
 import javafx.scene.input.Clipboard;
 import javafx.scene.input.ClipboardContent;
+import javafx.scene.input.InputEvent;
 import javafx.scene.layout.BorderPane;
 import javafx.scene.layout.HBox;
 import javafx.scene.layout.Priority;
@@ -39,6 +43,7 @@ import javafx.scene.layout.Region;
 import javafx.scene.layout.StackPane;
 import javafx.scene.layout.VBox;
 import javafx.scene.shape.SVGPath;
+import javafx.stage.Window;
 import javafx.util.Duration;
 
 /**
@@ -51,6 +56,9 @@ public class EcranPrincipal extends BorderPane {
 
     /** Durée pendant laquelle un mot de passe copié reste dans le presse-papiers. */
     private static final Duration DELAI_PRESSE_PAPIERS = Duration.seconds(15);
+
+    /** Durée d'inactivité au bout de laquelle le coffre se verrouille tout seul, en secondes. */
+    private static final int DELAI_VERROUILLAGE_SECONDES = 5 * 60;
 
     /** Texte affiché à la place d'un mot de passe. */
     private static final String MASQUE = "••••••••";
@@ -111,6 +119,15 @@ public class EcranPrincipal extends BorderPane {
 
     /** Dernier mot de passe copié, pour ne vider le presse-papiers que s'il le contient encore. */
     private String dernierMotDePasseCopie;
+
+    /** Horloge qui décompte une seconde à chaque tic pour le verrouillage automatique. */
+    private Timeline horlogeVerrouillage;
+
+    /** Secondes restantes avant le verrouillage automatique. */
+    private int secondesAvantVerrouillage;
+
+    /** Compte à rebours affiché dans la barre d'état. */
+    private Label mentionVerrouillage;
 
     /**
      * Construit l'écran principal : en-tête, barre latérale, table,
@@ -381,7 +398,7 @@ public class EcranPrincipal extends BorderPane {
         //BARRE DETAT
         Label mentionChiffrement = new Label("Chiffré (AES-256-GCM)");
         Region espaceBas = new Region();
-        Label mentionVerrouillage = new Label("verrouillage automatique dans 5:00");
+        mentionVerrouillage = new Label();
 
         HBox barreEtat = new HBox(mentionChiffrement, espaceBas, mentionVerrouillage);
         barreEtat.setAlignment(Pos.CENTER_LEFT); 
@@ -394,6 +411,53 @@ public class EcranPrincipal extends BorderPane {
         setBottom(barreEtat);
 
         afficherCategorie(null);
+        demarrerVerrouillageAutomatique();
+    }
+
+    /**
+     * Lance le compte à rebours du verrouillage automatique. Toute action
+     * de l'utilisateur dans l'écran (souris, clavier) le remet à zéro.
+     */
+    private void demarrerVerrouillageAutomatique() {
+        horlogeVerrouillage = new Timeline(new KeyFrame(Duration.seconds(1), e -> decompterUneSeconde()));
+        horlogeVerrouillage.setCycleCount(Animation.INDEFINITE);
+
+        addEventFilter(InputEvent.ANY, e -> relancerVerrouillageAutomatique());
+
+        relancerVerrouillageAutomatique();
+        horlogeVerrouillage.play();
+    }
+
+    /**
+     * Remet le compte à rebours du verrouillage automatique à sa valeur de départ.
+     */
+    private void relancerVerrouillageAutomatique() {
+        secondesAvantVerrouillage = DELAI_VERROUILLAGE_SECONDES;
+        afficherCompteARebours();
+    }
+
+    /**
+     * Retire une seconde au compte à rebours et verrouille le coffre à zéro.
+     * Si une boîte de dialogue est ouverte, on attend qu'elle soit fermée.
+     */
+    private void decompterUneSeconde() {
+        secondesAvantVerrouillage--;
+        if (secondesAvantVerrouillage > 0) {
+            afficherCompteARebours();
+        } else if (Window.getWindows().size() > 1) {
+            relancerVerrouillageAutomatique();
+        } else {
+            verrouiller();
+        }
+    }
+
+    /**
+     * Affiche le temps restant avant verrouillage au format m:ss.
+     */
+    private void afficherCompteARebours() {
+        int minutes = secondesAvantVerrouillage / 60;
+        int secondes = secondesAvantVerrouillage % 60;
+        mentionVerrouillage.setText(String.format("Verrouillage automatique dans %d:%02d", minutes, secondes));
     }
 
     /**
@@ -578,9 +642,14 @@ public class EcranPrincipal extends BorderPane {
         }
     }
 
+    /**
+     * Verrouille le coffre : vide le presse-papiers, arrête les minuteurs
+     * et revient à l'écran de connexion.
+     */
     private void verrouiller() {
         effacerPressePapiers();
         minuteurPressePapiers.stop();
+        horlogeVerrouillage.stop();
 
         EcranConnexion ecranConnexion = new EcranConnexion();
         getScene().setRoot(ecranConnexion);
