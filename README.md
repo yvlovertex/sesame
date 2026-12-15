@@ -16,7 +16,9 @@ sont rangés dans un coffre protégé par un seul mot de passe maître.
 - Dates d'expiration colorées : rouge si dépassée, orange à moins de 30 jours.
 - Générateur de mots de passe (longueur, jeux de caractères, exclusion
   des caractères ambigus) avec jauge de robustesse en bits d'entropie.
-- Filtre par catégorie dans la barre latérale.
+- Filtre par catégorie dans la barre latérale, et gestion des catégories
+  (ajout, renommage, suppression) : renommer une catégorie met à jour ses
+  entrées, la supprimer les laisse « sans catégorie ».
 - Mots de passe masqués à l'écran ; copie dans le presse-papiers effacée
   au bout de 15 secondes.
 - Verrouillage manuel, et automatique après 5 minutes d'inactivité.
@@ -41,7 +43,7 @@ sont rangés dans un coffre protégé par un seul mot de passe maître.
 |---|---|
 | `fr.sesame` | démarrage (`App`, `Lanceur` pour le JAR) |
 | `fr.sesame.ihm` | écrans et boîtes de dialogue JavaFX |
-| `fr.sesame.model` | données (`Entree`) et traitements sans interface (`RechercheExpiration`, `Categories`) |
+| `fr.sesame.model` | données (`Entree`) et traitements sans interface (`RechercheExpiration`, `Categories`, `GestionnaireCategories`) |
 | `fr.sesame.generateur` | générateur de mots de passe et jeux de caractères |
 | `fr.sesame.securite` | chiffrement et déchiffrement (`Crypto`) |
 | `fr.sesame.persistance` | stockage du coffre dans un fichier |
@@ -68,5 +70,6 @@ sélection de la table ; le dialogue des expirations écoute la date choisie.
 ## Tests
 
 Les tests JUnit 5 sont dans `src/test/java` : `GenerateurTest`,
-`EntreeTest`, `RechercheExpirationTest` et `CategoriesTest`. Les tests
+`EntreeTest`, `RechercheExpirationTest`, `CategoriesTest` et
+`GestionnaireCategoriesTest`. Les tests
 liés aux dates utilisent une date du jour fixe.

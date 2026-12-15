@@ -10,7 +10,6 @@ import fr.sesame.generateur.caracteres.JeuDeCaracteres;
 import fr.sesame.generateur.caracteres.Majuscules;
 import fr.sesame.generateur.caracteres.Minuscules;
 import fr.sesame.generateur.caracteres.Symboles;
-import fr.sesame.model.Categories;
 import fr.sesame.model.Entree;
 import javafx.geometry.Insets;
 import javafx.geometry.Pos;
@@ -113,18 +112,21 @@ public class DialogueEntree extends Dialog<Entree> {
 
     /**
      * Construit le dialogue de création d'une nouvelle entrée.
+     *
+     * @param categories les catégories proposées
      */
-    public DialogueEntree() {
-        this(null);
+    public DialogueEntree(List<String> categories) {
+        this(null, categories);
     }
 
     /**
      * Construit le dialogue de modification d'une entrée existante :
      * les champs sont préremplis avec ses valeurs.
      *
-     * @param aModifier l'entrée à modifier, ou {@code null} pour en créer une nouvelle
+     * @param aModifier  l'entrée à modifier, ou {@code null} pour en créer une nouvelle
+     * @param categories les catégories proposées
      */
-    public DialogueEntree(Entree aModifier) {
+    public DialogueEntree(Entree aModifier, List<String> categories) {
         if (aModifier == null) {
             setTitle("Nouvelle entrée");
             setHeaderText("Ajouter une entrée au coffre");
@@ -159,8 +161,11 @@ public class DialogueEntree extends Dialog<Entree> {
         HBox.setHgrow(champMotDePasse, Priority.ALWAYS);
 
         champCategorie = new ComboBox<>();
-        champCategorie.getItems().addAll(Categories.PAR_DEFAUT);
-        champCategorie.setValue(Categories.PAR_DEFAUT.get(0));
+        champCategorie.getItems().addAll(categories);
+        champCategorie.setPromptText("Aucune");
+        if (!categories.isEmpty()) {
+            champCategorie.setValue(categories.get(0));
+        }
         champCategorie.setMaxWidth(Double.MAX_VALUE);
 
         champExpiration = new DatePicker(LocalDate.now().plusMonths(VALIDITE_PAR_DEFAUT_MOIS));
@@ -231,7 +236,7 @@ public class DialogueEntree extends Dialog<Entree> {
                               champNom.getText(),
                               champIdentifiant.getText(),
                               champMotDePasse.getText(),
-                              champCategorie.getValue(),
+                              champCategorie.getValue() == null ? "" : champCategorie.getValue(),
                               champExpiration.getValue());
         });
 
@@ -249,10 +254,15 @@ public class DialogueEntree extends Dialog<Entree> {
         champMotDePasse.setText(entree.getMotDePasse());
 
         // Une catégorie inconnue de la liste y est ajoutée pour ne pas la perdre
-        if (!champCategorie.getItems().contains(entree.getCategorie())) {
-            champCategorie.getItems().add(entree.getCategorie());
+        String categorie = entree.getCategorie();
+        if (categorie == null || categorie.isBlank()) {
+            champCategorie.setValue(null);
+        } else {
+            if (!champCategorie.getItems().contains(categorie)) {
+                champCategorie.getItems().add(categorie);
+            }
+            champCategorie.setValue(categorie);
         }
-        champCategorie.setValue(entree.getCategorie());
 
         champExpiration.setValue(entree.getDateExpiration());
     }

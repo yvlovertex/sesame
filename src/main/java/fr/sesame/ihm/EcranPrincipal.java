@@ -8,6 +8,7 @@ import java.util.Optional;
 
 import fr.sesame.model.Categories;
 import fr.sesame.model.Entree;
+import fr.sesame.model.GestionnaireCategories;
 import javafx.animation.Animation;
 import javafx.animation.KeyFrame;
 import javafx.animation.PauseTransition;
@@ -84,7 +85,10 @@ public class EcranPrincipal extends BorderPane {
     /** Les entrées de la catégorie choisie : c'est cette liste que la table affiche. */
     private FilteredList<Entree> entreesFiltrees;
 
-    /** Catégorie affichée, ou {@code null} pour toutes les entrées. */
+    /** Les catégories que l'utilisateur peut choisir, et leurs règles de gestion. */
+    private GestionnaireCategories gestionnaireCategories;
+
+    /** Catégorie affichée, ou {@code null} pour toutes les entrées ({@code ""} : sans catégorie). */
     private String categorieAffichee;
 
     /** Zone de la barre latérale qui contient la liste des catégories. */
@@ -172,6 +176,12 @@ public class EcranPrincipal extends BorderPane {
 
         // LA BARRE LATERALE
         listeCategories = new VBox(6);
+        gestionnaireCategories = new GestionnaireCategories(Categories.PAR_DEFAUT);
+
+        Button boutonCategories = new Button("Gérer les catégories");
+        boutonCategories.setMaxWidth(Double.MAX_VALUE);
+        boutonCategories.getStyleClass().add("bouton-secondaire");
+        boutonCategories.setOnAction(e -> gererCategories());
 
         Region espaceLateral = new Region();
         VBox.setVgrow(espaceLateral, Priority.ALWAYS);
@@ -180,7 +190,7 @@ public class EcranPrincipal extends BorderPane {
         boutonVerrouiller.setMaxWidth(Double.MAX_VALUE);
         boutonVerrouiller.getStyleClass().add("bouton-secondaire");
 
-        VBox barreLaterale = new VBox(listeCategories, espaceLateral, boutonVerrouiller);
+        VBox barreLaterale = new VBox(listeCategories, espaceLateral, boutonCategories, boutonVerrouiller);
         barreLaterale.setSpacing(6);
         barreLaterale.setPadding(new Insets(16));
         barreLaterale.setPrefWidth(LARGEUR_BARRE_LATERALE);
@@ -462,12 +472,17 @@ public class EcranPrincipal extends BorderPane {
 
     /**
      * Redessine la liste des catégories de la barre latérale, avec le
-     * nombre d'entrées de chacune. Si la catégorie affichée n'a plus
-     * d'entrée, revient à « Toutes les entrées ».
+     * nombre d'entrées de chacune (même les catégories encore vides).
+     * Si la catégorie affichée n'existe plus, revient à « Toutes les entrées ».
      */
     private void mettreAJourCategories() {
         Map<String, Integer> decompte = Categories.compter(entrees);
-        if (categorieAffichee != null && !decompte.containsKey(categorieAffichee)) {
+        int sansCategorie = entrees.size() - decompte.values().stream().mapToInt(Integer::intValue).sum();
+
+        boolean existeEncore = categorieAffichee == null
+                || gestionnaireCategories.getCategories().contains(categorieAffichee)
+                || (categorieAffichee.isEmpty() && sansCategorie > 0);
+        if (!existeEncore) {
             afficherCategorie(null);
             return;
         }
@@ -479,10 +494,22 @@ public class EcranPrincipal extends BorderPane {
         rubrique.getStyleClass().add("titre-rubrique");
         listeCategories.getChildren().add(rubrique);
 
-        for (Map.Entry<String, Integer> categorie : decompte.entrySet()) {
+        for (String categorie : gestionnaireCategories.getCategories()) {
             listeCategories.getChildren().add(
-                    nouvelleLigneCategorie(categorie.getKey(), categorie.getKey(), categorie.getValue()));
+                    nouvelleLigneCategorie(categorie, categorie, decompte.getOrDefault(categorie, 0)));
         }
+        if (sansCategorie > 0) {
+            listeCategories.getChildren().add(nouvelleLigneCategorie("Sans catégorie", "", sansCategorie));
+        }
+    }
+
+    /**
+     * Ouvre le dialogue de gestion des catégories, puis redessine la barre latérale.
+     */
+    private void gererCategories() {
+        DialogueCategories dialogue = new DialogueCategories(gestionnaireCategories, entrees);
+        dialogue.showAndWait();
+        mettreAJourCategories();
     }
 
     /**
@@ -520,7 +547,7 @@ public class EcranPrincipal extends BorderPane {
             titreSection.setText("Toutes les entrées");
         } else {
             entreesFiltrees.setPredicate(entree -> categorie.equals(entree.getCategorie()));
-            titreSection.setText(categorie);
+            titreSection.setText(categorie.isEmpty() ? "Sans catégorie" : categorie);
         }
         mettreAJourCategories();
     }
@@ -554,7 +581,7 @@ public class EcranPrincipal extends BorderPane {
             detailSite.setText(entree.getSite());
             detailIdentifiant.setText(entree.getIdentifiant());
             detailMotDePasse.setText(MASQUE);
-            detailCategorie.setText(entree.getCategorie());
+            detailCategorie.setText(entree.getCategorie().isBlank() ? "Aucune" : entree.getCategorie());
         }
         AffichageExpiration.afficher(detailExpiration, entree, LocalDate.now());
     }
@@ -563,7 +590,7 @@ public class EcranPrincipal extends BorderPane {
      * Ouvre le dialogue de saisie et ajoute l'entrée saisie à la table.
      */
     private void nouvelleEntree() {
-        DialogueEntree dialogue = new DialogueEntree();
+        DialogueEntree dialogue = new DialogueEntree(gestionnaireCategories.getCategories());
         Optional<Entree> resultat = dialogue.showAndWait();
         resultat.ifPresent(entree -> {
             entrees.add(entree);
@@ -580,7 +607,7 @@ public class EcranPrincipal extends BorderPane {
         if (entreeSelectionnee == null) {
             return;
         }
-        DialogueEntree dialogue = new DialogueEntree(entreeSelectionnee);
+        DialogueEntree dialogue = new DialogueEntree(entreeSelectionnee, gestionnaireCategories.getCategories());
         Optional<Entree> resultat = dialogue.showAndWait();
         resultat.ifPresent(entreeModifiee -> {
             int position = entrees.indexOf(entreeSelectionnee);
