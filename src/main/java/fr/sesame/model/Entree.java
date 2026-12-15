@@ -123,6 +123,16 @@ public class Entree {
     }
 
     /**
+     * Renvoie une copie de l'entrée rangée dans une autre catégorie.
+     *
+     * @param nouvelleCategorie la catégorie de la copie
+     * @return une nouvelle entrée, identique à part la catégorie
+     */
+    public Entree avecCategorie(String nouvelleCategorie) {
+        return new Entree(id, site, identifiant, motDePasse, nouvelleCategorie, dateExpiration);
+    }
+
+    /**
      * Indique si l'entrée a déjà été enregistrée dans le coffre.
      *
      * @return {@code true} si un identifiant lui a été attribué
