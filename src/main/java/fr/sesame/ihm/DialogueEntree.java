@@ -209,6 +209,7 @@ public class DialogueEntree extends Dialog<Entree> {
 
         getDialogPane().setContent(grille);
         getDialogPane().getButtonTypes().addAll(ANNULER, ENREGISTRER);
+        setResizable(true);
         getDialogPane().getStylesheets()
                 .add(getClass().getResource("/fr/sesame/css/style.css").toExternalForm());
 

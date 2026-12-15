@@ -10,6 +10,8 @@ import fr.sesame.model.Categories;
 import fr.sesame.model.Entree;
 import javafx.animation.PauseTransition;
 import javafx.beans.property.ReadOnlyObjectWrapper;
+import javafx.beans.value.ChangeListener;
+import javafx.beans.value.ObservableValue;
 import javafx.collections.FXCollections;
 import javafx.collections.ListChangeListener;
 import javafx.collections.ObservableList;
@@ -51,7 +53,19 @@ public class EcranPrincipal extends BorderPane {
     private static final Duration DELAI_PRESSE_PAPIERS = Duration.seconds(15);
 
     /** Texte affiché à la place d'un mot de passe. */
-    private static final String MASQUE = "••••••••••";
+    private static final String MASQUE = "••••••••";
+
+    /** Largeur de la barre latérale, qui ne change pas avec la fenêtre. */
+    private static final double LARGEUR_BARRE_LATERALE = 210;
+
+    /** Largeur du panneau de détail, qui ne change pas avec la fenêtre. */
+    private static final double LARGEUR_PANNEAU_DETAIL = 270;
+
+    /**
+     * Largeur de fenêtre en dessous de laquelle la colonne « Catégorie » est masquée :
+     * la catégorie reste visible dans la barre latérale et le panneau de détail.
+     */
+    private static final double LARGEUR_FENETRE_SANS_CATEGORIE = 1050;
 
     /** Classe CSS de la catégorie affichée dans la barre latérale. */
     private static final String STYLE_ACTIF = "actif";
@@ -152,7 +166,8 @@ public class EcranPrincipal extends BorderPane {
         VBox barreLaterale = new VBox(listeCategories, espaceLateral, boutonVerrouiller);
         barreLaterale.setSpacing(6);
         barreLaterale.setPadding(new Insets(16));
-        barreLaterale.setPrefWidth(250);
+        barreLaterale.setPrefWidth(LARGEUR_BARRE_LATERALE);
+        barreLaterale.setMinWidth(170);
         barreLaterale.setMinHeight(100);
         barreLaterale.getStyleClass().add("barre-laterale");
 
@@ -212,7 +227,17 @@ public class EcranPrincipal extends BorderPane {
         tableEntrees.getColumns().add(colonneCategorie);
         tableEntrees.getColumns().add(colonneExpiration);
 
+        // Largeurs minimales : en petite fenêtre, la table défile plutôt que de tronquer
+        colonneSite.setMinWidth(100);
+        colonneIdentifiant.setMinWidth(90);
+        colonneMotDePasse.setMinWidth(95);
+        colonneCategorie.setMinWidth(85);
+        colonneExpiration.setMinWidth(95);
         tableEntrees.setColumnResizePolicy(TableView.CONSTRAINED_RESIZE_POLICY_FLEX_LAST_COLUMN);
+        // On regarde la largeur de l'écran entier et non celle de la table :
+        // la table s'élargit quand une colonne apparaît, ce qui ferait boucler
+        widthProperty().addListener((obs, ancienne, largeur) ->
+                colonneCategorie.setVisible(largeur.doubleValue() >= LARGEUR_FENETRE_SANS_CATEGORIE));
 
         // Entrées de démonstration, le temps que la partie données soit prête
         entrees.add(new Entree("github.com", "julyan", "motdepasse", "Web", LocalDate.now().plusMonths(8)));
@@ -232,7 +257,7 @@ public class EcranPrincipal extends BorderPane {
         VBox zoneCentrale = new VBox(titreSection, tableEntrees);
         zoneCentrale.setSpacing(12);
         zoneCentrale.setPadding(new Insets(16));
-        zoneCentrale.setMinWidth(360);
+        zoneCentrale.setMinWidth(300);
 
 
         //PANNEAU DE DETAIL
@@ -266,6 +291,7 @@ public class EcranPrincipal extends BorderPane {
         // LES 3 BOUTONS
         Button boutonCopier = new Button("Copier le mot de passe");
         boutonCopier.getStyleClass().add("bouton-principal");
+        boutonCopier.setMaxWidth(Double.MAX_VALUE);
         boutonCopier.disableProperty().bind(tableEntrees.getSelectionModel().selectedItemProperty().isNull());
         
 
@@ -290,6 +316,11 @@ public class EcranPrincipal extends BorderPane {
 
         HBox ligneBoutons = new HBox(boutonModifier, boutonSupprimer);
         ligneBoutons.setSpacing(8);
+        // Les deux boutons se partagent la largeur du panneau
+        boutonModifier.setMaxWidth(Double.MAX_VALUE);
+        boutonSupprimer.setMaxWidth(Double.MAX_VALUE);
+        boutonModifier.setMinWidth(Region.USE_PREF_SIZE);
+        boutonSupprimer.setMinWidth(Region.USE_PREF_SIZE);
         HBox.setHgrow(boutonModifier, Priority.ALWAYS);
         HBox.setHgrow(boutonSupprimer, Priority.ALWAYS);
 
@@ -305,6 +336,8 @@ public class EcranPrincipal extends BorderPane {
         );
         panneauDetail.setSpacing(6);
         panneauDetail.setPadding(new Insets(16));
+        panneauDetail.setPrefWidth(LARGEUR_PANNEAU_DETAIL);
+        panneauDetail.setMinWidth(230);
         panneauDetail.setPrefHeight(300);
         panneauDetail.setMinHeight(220);
         panneauDetail.getStyleClass().add("panneau-detail");
@@ -325,8 +358,23 @@ public class EcranPrincipal extends BorderPane {
         //LE SPLITPANE
         SplitPane separateur = new SplitPane();
         separateur.getItems().addAll(barreLaterale, zoneCentrale, panneauDetail);
-        separateur.setDividerPositions(0.2, 0.75);
+        // Quand la fenêtre change de taille, seule la zone centrale s'adapte :
+        // la barre latérale et le panneau de détail gardent leur largeur
         SplitPane.setResizableWithParent(barreLaterale, false);
+        SplitPane.setResizableWithParent(panneauDetail, false);
+        separateur.widthProperty().addListener(new ChangeListener<>() {
+            @Override
+            public void changed(ObservableValue<? extends Number> obs,
+                                Number ancienne, Number largeur) {
+                // Place les séparateurs une seule fois, à la première mise en page
+                if (largeur.doubleValue() > 0) {
+                    separateur.setDividerPositions(
+                            LARGEUR_BARRE_LATERALE / largeur.doubleValue(),
+                            1 - LARGEUR_PANNEAU_DETAIL / largeur.doubleValue());
+                    separateur.widthProperty().removeListener(this);
+                }
+            }
+        });
         setCenter(separateur);
 
 
