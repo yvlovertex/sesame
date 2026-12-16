@@ -1,5 +1,6 @@
 package fr.sesame.ihm;
 
+import fr.sesame.service.Coffre;
 import javafx.application.Platform;
 import javafx.geometry.Insets;
 import javafx.geometry.Pos;
@@ -125,10 +126,13 @@ public class EcranConnexion extends BorderPane {
             return;
         }
 
-        if (saisie.equals(MDP_TEMP)) {
-            getScene().setRoot(new EcranPrincipal());
+        try {
+
+            Coffre coffre = Coffre.ouvrir(saisie);
+            getScene().setRoot(new EcranPrincipal(coffre));
             return;
-        }
+
+        } catch (Exception e) {
 
         essaisRestants--;
         if (essaisRestants == 0) {
@@ -140,6 +144,14 @@ public class EcranConnexion extends BorderPane {
         String pluriel = (essaisRestants > 1) ? "s" : "";
         afficherErreur("Mot de passe incorrect. " + essaisRestants
                 + " essai" + pluriel + " restant" + pluriel + ".");
+
+        }
+
+
+
+
+
+
     }
 
     /**

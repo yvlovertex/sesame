@@ -76,6 +76,7 @@ public class GestionnaireCategories {
         String propre = verifierNom(nom, null);
         categories.add(propre);
         trier();
+        
         return propre;
     }
 

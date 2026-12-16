@@ -46,6 +46,7 @@ import javafx.scene.layout.VBox;
 import javafx.scene.shape.SVGPath;
 import javafx.stage.Window;
 import javafx.util.Duration;
+import fr.sesame.service.Coffre;
 
 /**
  * Fenêtre principale : liste des entrées du coffre, panneau de détail
@@ -54,6 +55,8 @@ import javafx.util.Duration;
  * @author Julyan KLEIN
  */
 public class EcranPrincipal extends BorderPane {
+
+    private final Coffre coffre;
 
     /** Durée pendant laquelle un mot de passe copié reste dans le presse-papiers. */
     private static final Duration DELAI_PRESSE_PAPIERS = Duration.seconds(15);
@@ -137,7 +140,9 @@ public class EcranPrincipal extends BorderPane {
      * Construit l'écran principal : en-tête, barre latérale, table,
      * panneau de détail et barre d'état.
      */
-    public EcranPrincipal() {
+    public EcranPrincipal(Coffre coffre) {
+
+        this.coffre = coffre;
         // POUR LE TOP
         // Icône : un cadenas blanc dans un carré noir arrondi //
         SVGPath dessinCadenas = new SVGPath();
@@ -266,10 +271,11 @@ public class EcranPrincipal extends BorderPane {
         widthProperty().addListener((obs, ancienne, largeur) ->
                 colonneCategorie.setVisible(largeur.doubleValue() >= LARGEUR_FENETRE_SANS_CATEGORIE));
 
-        // Entrées de démonstration, le temps que la partie données soit prête
-        entrees.add(new Entree("github.com", "julyan", "motdepasse", "Web", LocalDate.now().plusMonths(8)));
-        entrees.add(new Entree("ametice.univ-amu.fr", "jklein", "motdepasse", "École", LocalDate.now().plusDays(10)));
-        entrees.add(new Entree("leboncoin.fr", "yvlovertex", "motdepasse", "Banque", LocalDate.now().minusDays(3)));
+        try {
+            entrees.setAll(coffre.lister());
+        } catch (Exception e) {
+            tableEntrees.setPlaceholder(new Label("Impossible de lire le coffre."));
+        }
 
         // La barre latérale se redessine à chaque ajout, modification ou suppression
         entrees.addListener((ListChangeListener<Entree>) changement -> mettreAJourCategories());
@@ -592,10 +598,19 @@ public class EcranPrincipal extends BorderPane {
     private void nouvelleEntree() {
         DialogueEntree dialogue = new DialogueEntree(gestionnaireCategories.getCategories());
         Optional<Entree> resultat = dialogue.showAndWait();
-        resultat.ifPresent(entree -> {
-            entrees.add(entree);
-            selectionner(entree);
-        });
+
+        if (resultat.isPresent()) {
+            try {
+                Entree enregistree = coffre.ajouter(resultat.get());  // la base attribue l'id
+                entrees.add(enregistree);       // on affiche l'objet renvoyé, pas celui du dialogue
+                selectionner(enregistree);
+            } catch (Exception e) {
+                Alert alerte = new Alert(Alert.AlertType.ERROR);
+                alerte.setHeaderText("Enregistrement impossible");
+                alerte.setContentText(e.getMessage());
+                alerte.showAndWait();
+            }
+        }
     }
 
     /**
