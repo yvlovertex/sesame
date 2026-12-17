@@ -23,6 +23,7 @@ import fr.sesame.persistance.CheminsCoffre;
  * le formulaire au centre et la mention de sécurité en bas.
  *
  * @author Julyan KLEIN
+ * @author Pierre PUGET
  */
 public class EcranConnexion extends BorderPane {
 

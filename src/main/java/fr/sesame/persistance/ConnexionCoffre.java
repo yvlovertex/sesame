@@ -7,6 +7,8 @@ import java.sql.SQLException;
 
 /**
  * Ouverture de la connexion JDBC vers le fichier SQLite du coffre.
+ *
+ * @author Pierre PUGET
  */
 public class ConnexionCoffre {
 

@@ -6,6 +6,8 @@ import java.sql.Statement;
 
 /**
  * Structure des tables du coffre.
+ *
+ * @author Pierre PUGET
  */
 public class Schema {
 

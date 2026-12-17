@@ -7,6 +7,8 @@ import java.util.regex.Pattern;
 
 /**
  * Emplacement du fichier du coffre sur le disque.
+ *
+ * @author Pierre PUGET
  */
 public class CheminsCoffre {
 

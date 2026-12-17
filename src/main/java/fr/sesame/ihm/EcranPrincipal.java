@@ -49,12 +49,15 @@ import javafx.util.Duration;
 import fr.sesame.service.Coffre;
 import java.sql.SQLException;
 import fr.sesame.persistance.CheminsCoffre;
+import java.util.ArrayList;
+import java.util.List;
 
 /**
  * Fenêtre principale : liste des entrées du coffre, panneau de détail
  * de l'entrée sélectionnée et actions sur cette entrée.
  *
  * @author Julyan KLEIN
+ * @author Pierre PUGET
  */
 public class EcranPrincipal extends BorderPane {
 
@@ -543,8 +546,26 @@ public class EcranPrincipal extends BorderPane {
      * Ouvre le dialogue de gestion des catégories, puis redessine la barre latérale.
      */
     private void gererCategories() {
+        List<Entree> avant = new ArrayList<>(entrees);
         DialogueCategories dialogue = new DialogueCategories(gestionnaireCategories, entrees);
         dialogue.showAndWait();
+
+        // renommer ou supprimer une catégorie remplace les entrées concernées dans la liste : on les enregistre
+        for (Entree entree : entrees) {
+            if (!avant.contains(entree)) {
+                try {
+                    coffre.modifier(entree);
+                } catch (Exception e) {
+                    Alert alerte = new Alert(Alert.AlertType.ERROR);
+                    alerte.setHeaderText("Enregistrement impossible");
+                    alerte.setContentText("Les catégories n'ont pas pu être enregistrées dans le coffre.");
+                    alerte.getDialogPane().getStylesheets()
+                            .add(getClass().getResource("/fr/sesame/css/style.css").toExternalForm());
+                    alerte.showAndWait();
+                    break;
+                }
+            }
+        }
         mettreAJourCategories();
     }
 

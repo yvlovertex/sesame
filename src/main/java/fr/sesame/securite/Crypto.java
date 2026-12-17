@@ -17,6 +17,8 @@ import java.util.Base64;
 /**
  * Chiffrement des mots de passe du coffre en AES-256-GCM,
  * avec une clé dérivée du mot de passe maître par PBKDF2.
+ *
+ * @author Pierre PUGET
  */
 public class Crypto {
 

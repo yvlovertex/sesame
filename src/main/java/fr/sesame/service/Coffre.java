@@ -18,6 +18,8 @@ import fr.sesame.securite.Crypto;
 /**
  * Le coffre déverrouillé : c'est la seule classe que l'interface graphique utilise.
  * Elle garde la connexion au fichier et la clé dérivée du mot de passe maître.
+ *
+ * @author Pierre PUGET
  */
 public class Coffre {
 
