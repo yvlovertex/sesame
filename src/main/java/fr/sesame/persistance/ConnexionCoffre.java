@@ -11,6 +11,12 @@ import java.sql.SQLException;
 public class ConnexionCoffre {
 
     /**
+     * Classe utilitaire : pas d'instance.
+     */
+    private ConnexionCoffre() {
+    }
+
+    /**
      * Ouvre une connexion vers le fichier du coffre.
      *
      * @return une connexion SQLite ouverte

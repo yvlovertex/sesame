@@ -47,6 +47,8 @@ import javafx.scene.shape.SVGPath;
 import javafx.stage.Window;
 import javafx.util.Duration;
 import fr.sesame.service.Coffre;
+import java.sql.SQLException;
+import fr.sesame.persistance.CheminsCoffre;
 
 /**
  * Fenêtre principale : liste des entrées du coffre, panneau de détail
@@ -56,6 +58,7 @@ import fr.sesame.service.Coffre;
  */
 public class EcranPrincipal extends BorderPane {
 
+    /** Le coffre ouvert, source de toutes les données affichées. */
     private final Coffre coffre;
 
     /** Durée pendant laquelle un mot de passe copié reste dans le presse-papiers. */
@@ -159,7 +162,7 @@ public class EcranPrincipal extends BorderPane {
         Label titre = new Label("Coffre");
         titre.getStyleClass().add("gras");
 
-        Label nomFichier = new Label("coffre.vault");
+        Label nomFichier = new Label(CheminsCoffre.NOM_COFFRE + ".db");
         nomFichier.getStyleClass().add("texte-secondaire");
 
         Button boutonNouvelle = new Button("Nouvelle entrée");
@@ -230,6 +233,12 @@ public class EcranPrincipal extends BorderPane {
                 getStyleClass().add("masque");
             }
 
+            /**
+             * Affiche des points à la place du mot de passe.
+             *
+             * @param motDePasse le mot de passe de la ligne
+             * @param vide       true si la ligne est vide
+             */
             @Override
             protected void updateItem(String motDePasse, boolean vide) {
                 super.updateItem(motDePasse, vide);
@@ -244,6 +253,12 @@ public class EcranPrincipal extends BorderPane {
         TableColumn<Entree, Entree> colonneExpiration = new TableColumn<>("Expiration");
         colonneExpiration.setCellValueFactory(donnees -> new ReadOnlyObjectWrapper<>(donnees.getValue()));
         colonneExpiration.setCellFactory(colonne -> new TableCell<>() {
+            /**
+             * Affiche la date d'expiration, colorée selon qu'elle est proche ou dépassée.
+             *
+             * @param entree l'entrée de la ligne
+             * @param vide   true si la ligne est vide
+             */
             @Override
             protected void updateItem(Entree entree, boolean vide) {
                 super.updateItem(entree, vide);
@@ -266,13 +281,21 @@ public class EcranPrincipal extends BorderPane {
         colonneCategorie.setMinWidth(85);
         colonneExpiration.setMinWidth(95);
         tableEntrees.setColumnResizePolicy(TableView.CONSTRAINED_RESIZE_POLICY_FLEX_LAST_COLUMN);
-        // On regarde la largeur de l'écran entier et non celle de la table :
+        // On regarde la largeur de l'écran entier et non celle de la table
         // la table s'élargit quand une colonne apparaît, ce qui ferait boucler
         widthProperty().addListener((obs, ancienne, largeur) ->
                 colonneCategorie.setVisible(largeur.doubleValue() >= LARGEUR_FENETRE_SANS_CATEGORIE));
 
         try {
             entrees.setAll(coffre.lister());
+            // récupère les catégories créées lors des sessions précédentes
+            for (Entree entree : entrees) {
+                String categorie = entree.getCategorie();
+                if (!categorie.isBlank() && !gestionnaireCategories.contient(categorie)) {
+                    gestionnaireCategories.ajouter(categorie);
+                }
+            }
+            mettreAJourCategories();
         } catch (Exception e) {
             tableEntrees.setPlaceholder(new Label("Impossible de lire le coffre."));
         }
@@ -396,6 +419,13 @@ public class EcranPrincipal extends BorderPane {
         SplitPane.setResizableWithParent(barreLaterale, false);
         SplitPane.setResizableWithParent(panneauDetail, false);
         separateur.widthProperty().addListener(new ChangeListener<>() {
+            /**
+             * Place les séparateurs une seule fois, quand la fenêtre a reçu sa largeur.
+             *
+             * @param obs      la largeur observée
+             * @param ancienne l'ancienne largeur
+             * @param largeur  la nouvelle largeur
+             */
             @Override
             public void changed(ObservableValue<? extends Number> obs,
                                 Number ancienne, Number largeur) {
@@ -607,7 +637,9 @@ public class EcranPrincipal extends BorderPane {
             } catch (Exception e) {
                 Alert alerte = new Alert(Alert.AlertType.ERROR);
                 alerte.setHeaderText("Enregistrement impossible");
-                alerte.setContentText(e.getMessage());
+                alerte.setContentText("L'entrée n'a pas pu être enregistrée dans le coffre.");
+                alerte.getDialogPane().getStylesheets()
+                        .add(getClass().getResource("/fr/sesame/css/style.css").toExternalForm());
                 alerte.showAndWait();
             }
         }
@@ -624,11 +656,22 @@ public class EcranPrincipal extends BorderPane {
         }
         DialogueEntree dialogue = new DialogueEntree(entreeSelectionnee, gestionnaireCategories.getCategories());
         Optional<Entree> resultat = dialogue.showAndWait();
-        resultat.ifPresent(entreeModifiee -> {
-            int position = entrees.indexOf(entreeSelectionnee);
-            entrees.set(position, entreeModifiee);
-            selectionner(entreeModifiee);
-        });
+        if (resultat.isPresent()) {
+            Entree entreeModifiee = resultat.get();
+            try {
+                coffre.modifier(entreeModifiee);
+                int position = entrees.indexOf(entreeSelectionnee);
+                entrees.set(position, entreeModifiee);
+                selectionner(entreeModifiee);
+            } catch (Exception e) {
+                Alert alerte = new Alert(Alert.AlertType.ERROR);
+                alerte.setHeaderText("Modification impossible");
+                alerte.setContentText("L'entrée n'a pas pu être modifiée dans le coffre.");
+                alerte.getDialogPane().getStylesheets()
+                        .add(getClass().getResource("/fr/sesame/css/style.css").toExternalForm());
+                alerte.showAndWait();
+            }
+        }
     }
 
     /**
@@ -690,7 +733,17 @@ public class EcranPrincipal extends BorderPane {
                 .add(getClass().getResource("/fr/sesame/css/style.css").toExternalForm());
         Optional<ButtonType> reponse = confirmation.showAndWait();
         if (reponse.isPresent() && reponse.get() == ButtonType.OK) {
-            entrees.remove(entreeSelectionnee);
+            try {
+                coffre.supprimer(entreeSelectionnee.getId());
+                entrees.remove(entreeSelectionnee);
+            } catch (Exception e) {
+                Alert alerte = new Alert(Alert.AlertType.ERROR);
+                alerte.setHeaderText("Suppression impossible");
+                alerte.setContentText("L'entrée n'a pas pu être supprimée du coffre.");
+                alerte.getDialogPane().getStylesheets()
+                        .add(getClass().getResource("/fr/sesame/css/style.css").toExternalForm());
+                alerte.showAndWait();
+            }
         }
     }
 
@@ -702,9 +755,22 @@ public class EcranPrincipal extends BorderPane {
         effacerPressePapiers();
         minuteurPressePapiers.stop();
         horlogeVerrouillage.stop();
+        fermerCoffre();
 
         EcranConnexion ecranConnexion = new EcranConnexion();
         getScene().setRoot(ecranConnexion);
         ecranConnexion.donnerLeFocus();
     }
+
+    /**
+     * Ferme le coffre. À appeler au verrouillage et à la fermeture de la fenêtre.
+     */
+    public void fermerCoffre() {
+        try {
+            coffre.close();
+        } catch (SQLException e) {
+            // on quitte cet écran de toute façon, il n'y a rien à rattraper
+        }
+    }
+
 }

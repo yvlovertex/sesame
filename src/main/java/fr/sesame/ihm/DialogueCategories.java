@@ -239,6 +239,12 @@ public class DialogueCategories extends Dialog<Void> {
             ligne.setAlignment(Pos.CENTER_LEFT);
         }
 
+        /**
+         * Affiche le nom de la catégorie et son nombre d'entrées.
+         *
+         * @param categorie le nom de la catégorie
+         * @param vide      true si la ligne est vide
+         */
         @Override
         protected void updateItem(String categorie, boolean vide) {
             super.updateItem(categorie, vide);

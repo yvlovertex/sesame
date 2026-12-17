@@ -9,6 +9,7 @@ import java.sql.Statement;
  */
 public class Schema {
 
+    /** Table d'identité du coffre : une seule ligne avec le sel, les itérations et le témoin chiffré. */
     private static final String SQL_INFOS_COFFRE = """
             CREATE TABLE IF NOT EXISTS infos_coffre (
                 id          INTEGER PRIMARY KEY CHECK (id = 1),
@@ -20,6 +21,7 @@ public class Schema {
             )
             """;
 
+    /** Table des entrées, avec le mot de passe chiffré. */
     private static final String SQL_ENTREE = """
             CREATE TABLE IF NOT EXISTS entree (
                 id           INTEGER PRIMARY KEY AUTOINCREMENT,
@@ -31,11 +33,19 @@ public class Schema {
             )
             """;
 
+    /** Index sur le site, pour retrouver une entrée sans parcourir toute la table. */
     private static final String SQL_INDEX_SITE =
             "CREATE INDEX IF NOT EXISTS idx_entree_site ON entree(site)";           // un index permet de retrouver une valeur sans parcourir toute la table, utile pour les colonnes sur lesquelles on filtre souvent
 
+    /** Index sur la catégorie, pour le filtrage par la barre latérale. */
     private static final String SQL_INDEX_CATEGORIE =
             "CREATE INDEX IF NOT EXISTS idx_entree_categorie ON entree(categorie)";
+
+    /**
+     * Classe utilitaire : pas d'instance.
+     */
+    private Schema() {
+    }
 
     /**
      * Crée les tables et les index du coffre s'ils n'existent pas encore.

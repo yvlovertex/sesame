@@ -23,9 +23,13 @@ public class Coffre {
 
     // ===== Privées =====
 
+    /** Texte témoin chiffré à la création : son déchiffrement prouve que le mot de passe maître est le bon. */
     private static final String TEMOIN = "test";
 
+    /** Connexion au fichier du coffre, ouverte pendant toute la session. */
     private final Connection conn;
+
+    /** Clé dérivée du mot de passe maître, qui chiffre et déchiffre les mots de passe. */
     private final Crypto crypto;
 
     /**
@@ -98,7 +102,10 @@ public class Coffre {
 
         Statement stmt = conn.createStatement();
         ResultSet rs = stmt.executeQuery("SELECT sel, temoin FROM infos_coffre WHERE id = 1");
-        rs.next();
+        if (!rs.next()) {      // car si aucune ligne le coffre n'a jamais été initialisé
+            conn.close();
+            throw new Exception("Coffre incomplet : informations manquantes");
+        }
         byte[] sel = rs.getBytes("sel");
         String temoinChiffre = rs.getString("temoin");
 

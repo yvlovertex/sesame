@@ -143,6 +143,12 @@ public class DialogueExpirations extends Dialog<Void> {
         TableColumn<Entree, Entree> colonneExpiration = new TableColumn<>("Expiration");
         colonneExpiration.setCellValueFactory(donnees -> new ReadOnlyObjectWrapper<>(donnees.getValue()));
         colonneExpiration.setCellFactory(colonne -> new TableCell<>() {
+            /**
+             * Affiche la date d'expiration, colorée selon qu'elle est proche ou dépassée.
+             *
+             * @param entree l'entrée de la ligne
+             * @param vide   true si la ligne est vide
+             */
             @Override
             protected void updateItem(Entree entree, boolean vide) {
                 super.updateItem(entree, vide);

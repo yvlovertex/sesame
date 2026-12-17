@@ -10,12 +10,20 @@ import java.util.regex.Pattern;
  */
 public class CheminsCoffre {
 
+    /** Dossier des coffres, dans le répertoire personnel de l'utilisateur. */
     private static final String DOSSIER = ".sesame";
 
     /** Nom du coffre, repris dans le nom du fichier et dans la table infos_coffre. */
     public static final String NOM_COFFRE = "coffre";
 
+    /** Caractères autorisés dans un nom de coffre : ni séparateur de chemin, ni accent. */
     private static final Pattern NOM_VALIDE = Pattern.compile("[A-Za-z0-9_-]{1,50}");
+
+    /**
+     * Classe utilitaire : pas d'instance.
+     */
+    private CheminsCoffre() {
+    }
 
     /**
      * Renvoie le chemin du fichier du coffre, en créant le dossier si besoin.
@@ -50,7 +58,9 @@ public class CheminsCoffre {
      * @throws IOException si le dossier des coffres n'est pas accessible
      */
     public static boolean existe() throws IOException {
-        return Files.exists(cheminCoffre());
+        Path fichier = cheminCoffre();
+        // un fichier vide est un coffre jamais initialisé, il ne compte pas
+        return Files.exists(fichier) && Files.size(fichier) > 0;    // j'avais un bug sur lequel je suis resté longetemps parce qu'un coffre existais deja mais n'avais rien dedans donc bug
     }
 
 }

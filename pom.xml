@@ -61,14 +61,6 @@
                 <configuration>
                     <mainClass>fr.sesame.App</mainClass>
                 </configuration>
-                <executions>
-                    <execution>
-                        <id>test</id>
-                        <configuration>
-                            <mainClass>fr.sesame.test</mainClass>
-                        </configuration>
-                    </execution>
-                </executions>
             </plugin>
 
             <!-- Crée un JAR unique qui contient aussi JavaFX -->

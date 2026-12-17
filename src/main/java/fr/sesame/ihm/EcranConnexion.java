@@ -14,6 +14,8 @@ import javafx.scene.layout.Region;
 import javafx.scene.layout.StackPane;
 import javafx.scene.layout.VBox;
 import javafx.scene.shape.SVGPath;
+import java.io.IOException;
+import fr.sesame.persistance.CheminsCoffre;
 
 /**
  * Écran de connexion : demande le mot de passe maître pour déverrouiller le coffre.
@@ -36,11 +38,11 @@ public class EcranConnexion extends BorderPane {
     /** Nombre d'essais accordés avant de fermer l'application. */
     private static final int ESSAIS_MAX = 3;
 
-    /**
-     * Mot de passe maître provisoire, en attendant que la vérification
-     * passe par le fichier chiffré du coffre.
-     */
-    private static final String MDP_TEMP = "test";
+    /** Second champ, affiché uniquement à la création du coffre. */
+    private PasswordField champConfirmation;
+
+    /** Vrai quand aucun coffre n'existe encore : l'écran sert alors à le créer. */
+    private boolean modeCreation;
 
     /** Nombre d'essais encore permis. */
     private int essaisRestants;
@@ -49,6 +51,13 @@ public class EcranConnexion extends BorderPane {
      * Construit l'écran de connexion et range tous ses composants.
      */
     public EcranConnexion() {
+
+        try {
+            modeCreation = !CheminsCoffre.existe();
+        } catch (IOException e) {
+            modeCreation = false;
+        }
+
         // Icône : un cadenas blanc dans un carré noir arrondi //
         SVGPath dessinCadenas = new SVGPath();
         dessinCadenas.setContent("M7 10V7a5 5 0 0 1 10 0v3h1a2 2 0 0 1 2 2v8a2 2 0 0 1-2 2H6a2 2 0 0 1-2-2v-8a2 2 0 0 1 2-2h1zm2 0h6V7a3 3 0 0 0-6 0v3z");
@@ -61,10 +70,10 @@ public class EcranConnexion extends BorderPane {
         fondIcone.getStyleClass().add("icone-fond");
 
         // Textes
-        Label titre = new Label("Déverrouiller le coffre");
+        Label titre = new Label(modeCreation ? "Créer le coffre" : "Déverrouiller le coffre");
         titre.getStyleClass().add("titre");
 
-        Label nomFichier = new Label("coffre.vault");
+        Label nomFichier = new Label(CheminsCoffre.NOM_COFFRE + ".db");
         nomFichier.getStyleClass().add("texte-secondaire");
 
         Label libelleMotDePasse = new Label("Mot de passe maître");
@@ -81,7 +90,7 @@ public class EcranConnexion extends BorderPane {
         messageErreur.setVisible(false);
         messageErreur.setManaged(false);
 
-        boutonDeverrouiller = new Button("Déverrouiller");
+        boutonDeverrouiller = new Button(modeCreation ? "Créer le coffre" : "Déverrouiller");
         boutonDeverrouiller.setDefaultButton(true);
         boutonDeverrouiller.setMaxWidth(Double.MAX_VALUE);
         boutonDeverrouiller.setPrefHeight(40);
@@ -90,7 +99,22 @@ public class EcranConnexion extends BorderPane {
         // Colonne centrale
         VBox colonne = new VBox();
         colonne.getChildren().addAll(fondIcone, titre, nomFichier, libelleMotDePasse,
-                champMotDePasse, messageErreur, boutonDeverrouiller);
+                champMotDePasse);
+
+        if (modeCreation) {
+            Label libelleConfirmation = new Label("Confirmer le mot de passe");
+            libelleConfirmation.getStyleClass().add("libelle");
+
+            champConfirmation = new PasswordField();
+            champConfirmation.setPrefHeight(40);
+            champConfirmation.setMaxWidth(Double.MAX_VALUE);
+            champConfirmation.getStyleClass().add("champ");
+
+            colonne.getChildren().addAll(libelleConfirmation, champConfirmation);
+            VBox.setMargin(libelleConfirmation, new Insets(12, 0, 0, 0));
+        }
+
+        colonne.getChildren().addAll(messageErreur, boutonDeverrouiller);
         colonne.setSpacing(8);
         colonne.setMaxWidth(340);
         colonne.setMaxHeight(Region.USE_PREF_SIZE);
@@ -117,8 +141,8 @@ public class EcranConnexion extends BorderPane {
     }
 
     /**
-     * Vérifie le mot de passe saisi. S'il est juste, affiche l'écran principal ;
-     * sinon décompte un essai, et ferme l'application quand il n'en reste plus.
+     * Valide le formulaire : crée le coffre si aucun n'existe encore
+     * (après avoir vérifié la confirmation), puis l'ouvre.
      */
     private void verifierMotDePasse() {
         String saisie = champMotDePasse.getText();
@@ -126,32 +150,44 @@ public class EcranConnexion extends BorderPane {
             return;
         }
 
+        if (modeCreation) {
+            if (!saisie.equals(champConfirmation.getText())) {
+                afficherErreur("Les deux mots de passe ne sont pas identiques.");
+                return;
+            }
+            try {
+                Coffre.creer(saisie);
+            } catch (Exception e) {
+                afficherErreur("Création impossible : " + e.getMessage());
+                return;
+            }
+        }
+
+        ouvrirCoffre(saisie);
+    }
+
+    /**
+     * Ouvre le coffre et passe à l'écran principal, ou décompte un essai.
+     *
+     * @param saisie le mot de passe maître saisi
+     */
+    private void ouvrirCoffre(String saisie) {
+        Coffre coffre;
         try {
-
-            Coffre coffre = Coffre.ouvrir(saisie);
-            getScene().setRoot(new EcranPrincipal(coffre));
-            return;
-
+            coffre = Coffre.ouvrir(saisie);
         } catch (Exception e) {
-
-        essaisRestants--;
-        if (essaisRestants == 0) {
-            fermerApresTropDEssais();
+            essaisRestants--;
+            if (essaisRestants == 0) {
+                fermerApresTropDEssais();
+                return;
+            }
+            champMotDePasse.clear();
+            String pluriel = (essaisRestants > 1) ? "s" : "";
+            afficherErreur("Mot de passe incorrect. " + essaisRestants
+                    + " essai" + pluriel + " restant" + pluriel + ".");
             return;
         }
-
-        champMotDePasse.clear();
-        String pluriel = (essaisRestants > 1) ? "s" : "";
-        afficherErreur("Mot de passe incorrect. " + essaisRestants
-                + " essai" + pluriel + " restant" + pluriel + ".");
-
-        }
-
-
-
-
-
-
+        getScene().setRoot(new EcranPrincipal(coffre));
     }
 
     /**

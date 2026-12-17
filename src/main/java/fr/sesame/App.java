@@ -4,6 +4,7 @@ import fr.sesame.ihm.EcranConnexion;
 import javafx.application.Application;
 import javafx.scene.Scene;
 import javafx.stage.Stage;
+import fr.sesame.ihm.EcranPrincipal;
 
 /**
  * Classe principale JavaFX de l'application Sésame.
@@ -37,6 +38,13 @@ public class App extends Application {
         fenetre.setMinHeight(600);
         fenetre.setScene(scene);
         fenetre.show();
+
+        // ferme proprement le coffre quand l'utilisateur quitte l'application
+        fenetre.setOnCloseRequest(evenement -> {
+            if (scene.getRoot() instanceof EcranPrincipal ecran) {
+                ecran.fermerCoffre();
+            }
+        });
 
         ecranConnexion.donnerLeFocus();
     }
