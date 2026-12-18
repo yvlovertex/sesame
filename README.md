@@ -25,6 +25,15 @@ sont rangés dans un coffre protégé par un seul mot de passe maître.
 - Chiffrement AES-256-GCM, clé dérivée du mot de passe maître par
   PBKDF2-HMAC-SHA256 (classe `Crypto`).
 
+## Coffre de test fourni
+
+Le dépôt contient un coffre déjà prêt : `data/coffre.db`.
+**Mot de passe maître : `test`**
+
+Lancer l'application depuis la racine du projet suffit pour l'ouvrir.
+Pour repartir d'un coffre vide (écran de création), supprimer le dossier
+`data/` : l'application demandera alors de choisir un mot de passe maître.
+
 ## Commandes
 
 À lancer dans PowerShell, à la racine du projet (JDK 21 requis) :
@@ -34,7 +43,7 @@ sont rangés dans un coffre protégé par un seul mot de passe maître.
 | `.\mvnw javafx:run` | lance l'application |
 | `.\mvnw test` | lance les tests JUnit |
 | `.\mvnw package` | crée le JAR exécutable `target\sesame.jar` |
-| `java -jar target\sesame.jar` | lance le JAR |
+| `java -jar target\sesame.jar` | lance le JAR (depuis la racine du projet, voir « Base de données ») |
 | `.\mvnw javadoc:javadoc` | crée la Javadoc dans `target\reports\apidocs` |
 
 ## Organisation du code
@@ -51,6 +60,51 @@ sont rangés dans un coffre protégé par un seul mot de passe maître.
 
 Le modèle ne dépend pas de JavaFX : la recherche des expirations et le
 décompte des catégories sont testés sans ouvrir de fenêtre.
+
+## Base de données
+
+Le coffre est un fichier **SQLite** unique : `data/coffre.db`, créé dans le
+dossier d'où l'application est lancée (la racine du projet). Aucun serveur
+n'est nécessaire. L'accès se fait en JDBC avec des `PreparedStatement`, qui
+séparent le SQL des valeurs (pas d'injection SQL).
+
+### Tables
+
+| Table | Contenu |
+|---|---|
+| `infos_coffre` | une seule ligne : nom, **sel** (16 octets), nombre d'itérations PBKDF2, **témoin** chiffré, date de création |
+| `entree` | une ligne par entrée : `site`, `identifiant`, `mdp_chiffre`, `categorie`, `date_expiration` |
+
+Deux index (`site` et `categorie`) accélèrent la recherche et le filtrage.
+Seul le mot de passe de chaque entrée est chiffré ; le site, l'identifiant
+et la catégorie restent lisibles pour permettre le tri et la recherche.
+
+### Le mot de passe maître
+
+Il n'est **jamais stocké**, ni en clair ni chiffré. Il sert uniquement à
+fabriquer la clé AES :
+
+1. À la création, un sel aléatoire est tiré, puis PBKDF2-HMAC-SHA256
+   (600 000 itérations) transforme mot de passe maître + sel en clé AES-256.
+2. Le texte « test » est chiffré avec cette clé : c'est le **témoin**.
+   Le sel et le témoin sont rangés dans `infos_coffre`.
+3. À l'ouverture, la clé est recalculée avec le mot de passe saisi, puis le
+   témoin est déchiffré. S'il redonne « test », le mot de passe est bon ;
+   sinon l'erreur « Mot de passe maître incorrect » est levée.
+
+Chaque mot de passe d'entrée est chiffré en AES-256-GCM avec un IV aléatoire
+de 12 octets, donc deux chiffrements du même texte sont différents.
+
+### Organisation du code de stockage
+
+| Classe | Rôle |
+|---|---|
+| `CheminsCoffre` | où se trouve le fichier (`data/coffre.db`) et s'il existe |
+| `ConnexionCoffre` | ouverture de la connexion SQLite |
+| `Schema` | création des tables et des index |
+| `Coffre` | création, ouverture, lecture, ajout, modification et suppression, avec chiffrement via `Crypto` |
+
+`Coffre` est la seule classe que l'interface appelle ; elle ne connaît pas le SQL.
 
 ## Design patterns
 
@@ -70,6 +124,11 @@ sélection de la table ; le dialogue des expirations écoute la date choisie.
 ## Tests
 
 Les tests JUnit 5 sont dans `src/test/java` : `GenerateurTest`,
-`EntreeTest`, `RechercheExpirationTest`, `CategoriesTest` et
-`GestionnaireCategoriesTest`. Les tests
+`EntreeTest`, `RechercheExpirationTest`, `CategoriesTest`,
+`GestionnaireCategoriesTest`, `CryptoTest` et `CoffreTest`. Les tests
 liés aux dates utilisent une date du jour fixe.
+
+`CoffreTest` travaille sur un vrai fichier SQLite placé dans un dossier
+temporaire, supprimé à la fin : le coffre `data/coffre.db` n'est jamais touché.
+`VerificationCrypto` et `VerificationCoffre` sont deux petits programmes à
+lancer à la main, qui affichent leurs résultats.

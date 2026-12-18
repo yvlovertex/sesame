@@ -12,8 +12,8 @@ import java.util.regex.Pattern;
  */
 public class CheminsCoffre {
 
-    /** Dossier des coffres, dans le répertoire personnel de l'utilisateur. */
-    private static final String DOSSIER = ".sesame";
+    /** Dossier des coffres, dans le répertoire du projet. */
+    private static final String DOSSIER = "data";
 
     /** Nom du coffre, repris dans le nom du fichier et dans la table infos_coffre. */
     public static final String NOM_COFFRE = "coffre";
@@ -30,13 +30,13 @@ public class CheminsCoffre {
     /**
      * Renvoie le chemin du fichier du coffre, en créant le dossier si besoin.
      *
-     * @return le chemin de coffre.db dans le dossier .sesame
+     * @return le chemin de coffre.db dans le dossier data
      * @throws IOException si le dossier ne peut pas être créé
      */
     public static Path cheminCoffre() throws IOException { // c'est le seul endroit où le programme sait où vit le
                                                           // fichier
         verifierNom(); // le nom est une constante, donc ce test ne peut échouer que si on la modifie
-        Path dossier = Path.of(System.getProperty("user.home"), DOSSIER);
+        Path dossier = Path.of(System.getProperty("user.dir"), DOSSIER);
         Files.createDirectories(dossier);
         return dossier.resolve(NOM_COFFRE + ".db"); // construit le nom du fichier : coffre.db
     }
@@ -47,7 +47,7 @@ public class CheminsCoffre {
      * @throws IllegalArgumentException si le nom contient un caractère interdit
      */
     private static void verifierNom() { // vérifie que le nom ne contient que des caractères autorisés, pour qu'il ne
-                                        // puisse pas faire sortir le fichier du dossier .sesame
+                                        // puisse pas faire sortir le fichier du dossier data
         if (NOM_COFFRE == null || !NOM_VALIDE.matcher(NOM_COFFRE).matches()) {
             throw new IllegalArgumentException("Nom de coffre invalide : " + NOM_COFFRE);
         }

@@ -28,7 +28,7 @@ class CoffreTest {
     @TempDir
     Path dossierTemporaire;
 
-    /** Vrai dossier personnel, remis en place après chaque test. */
+    /** Vrai dossier de travail, remis en place après chaque test. */
     private String vraiDossierPersonnel;
 
     /** Coffre ouvert avant chaque test. */
@@ -42,21 +42,21 @@ class CoffreTest {
      */
     @BeforeEach
     void creerUnCoffreVide() throws Exception {
-        vraiDossierPersonnel = System.getProperty("user.home");
-        System.setProperty("user.home", dossierTemporaire.toString());   // cheminCoffre() relit user.home à chaque appel
+        vraiDossierPersonnel = System.getProperty("user.dir");
+        System.setProperty("user.dir", dossierTemporaire.toString());   // cheminCoffre() relit user.dir à chaque appel
         Coffre.creer(MDP);
         coffre = Coffre.ouvrir(MDP);
     }
 
     /**
-     * Ferme le coffre et remet le vrai dossier personnel.
+     * Ferme le coffre et remet le vrai dossier de travail.
      *
      * @throws Exception si la fermeture échoue
      */
     @AfterEach
     void fermerLeCoffre() throws Exception {
         coffre.close();
-        System.setProperty("user.home", vraiDossierPersonnel);
+        System.setProperty("user.dir", vraiDossierPersonnel);
     }
 
     /**

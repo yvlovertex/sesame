@@ -27,7 +27,7 @@ public class VerificationCoffre {
 
             // on travaille dans un dossier temporaire pour ne pas toucher au vrai coffre
             Path dossier = Files.createTempDirectory("sesame-test");
-            System.setProperty("user.home", dossier.toString());
+            System.setProperty("user.dir", dossier.toString());
 
             Coffre.creer("test");
             System.out.println("existe apres creation : " + CheminsCoffre.existe());      // attendu : true
